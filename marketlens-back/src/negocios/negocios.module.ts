@@ -8,5 +8,6 @@ import { GeoModule } from '../common/geo/geo.module';
   imports: [GeoModule],
   controllers: [NegocioController],
   providers: [NegocioService, PrismaService],
+  exports: [NegocioService],
 })
 export class NegocioModule {}

@@ -8,6 +8,8 @@ import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { NegocioModule } from './negocios/negocios.module';
+import { BrechasModule } from './brechas/brechas.module';
+import { ConsultasPuntoModule } from './consultas-punto/consultas-punto.module';
 
 @Module({
   imports: [
@@ -16,6 +18,8 @@ import { NegocioModule } from './negocios/negocios.module';
     }),
     AuthModule,
     NegocioModule,
+    BrechasModule,
+    ConsultasPuntoModule,
   ],
   controllers: [AppController, AuthController],
   providers: [

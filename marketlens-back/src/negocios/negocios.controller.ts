@@ -30,13 +30,13 @@ export class NegocioController {
   }
 
   @Get()
-  findAll(@Query() dto: QueryNegocioDto) {
-    return this.negociosService.findAll(dto);
+  findAll(@Query() dto: QueryNegocioDto, @Req() req: UsuarioRequest) {
+    return this.negociosService.findAll(dto, req.user.rol);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.negociosService.findOne(id);
+  findOne(@Param('id') id: string, @Req() req: UsuarioRequest) {
+    return this.negociosService.findOne(id, req.user.rol);
   }
 
   @Roles(Rol.ADMIN)

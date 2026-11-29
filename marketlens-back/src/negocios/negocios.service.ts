@@ -3,9 +3,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, Rol } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { GeoService } from '../common/geo/geo.service';
+import { generarId } from '../common/id/id.util';
 import { CreateNegocioDto } from './dto/create-negocio.dto';
 import { UpdateNegocioDto } from './dto/update-negocio.dto';
 import { QueryNegocioDto } from './dto/query-negocio.dto';
@@ -60,19 +61,21 @@ export class NegocioService {
 
     const sql = Prisma.sql`
       INSERT INTO "negocios" (
-        "nombre", "categoriaId", "descripcion", "ubicacion", "direccion", "creadoPorId"
+        "id", "nombre", "categoriaId", "descripcion", "ubicacion", "direccion", "creadoPorId", "updatedAt"
       )
       VALUES (
+        ${generarId()},
         ${dto.nombre},
         ${dto.categoriaId},
         ${dto.descripcion ?? null},
         ${punto},
         ${dto.direccion ?? null},
-        ${usuarioId}
+        ${usuarioId},
+        now()
       )
       RETURNING
-        "id", "nombre", "categoriaId", "descripcion", "direccion", "creadoPorId",
-        "createdAt", "updatedAt",
+        "id", "nombre", "categoriaId", "descripcion", "direccion", "oculto", "fuente",
+        "creadoPorId", "createdAt", "updatedAt",
         ${coords}
     `;
 
@@ -85,7 +88,7 @@ export class NegocioService {
     return this.mapearNegocio(row, categoria);
   }
 
-  async findAll(dto: QueryNegocioDto) {
+  async findAll(dto: QueryNegocioDto, rol: string) {
     // Validación cruzada de parámetros de proximidad.
     const tieneLat = dto.lat !== undefined && dto.lat !== null;
     const tieneLng = dto.lng !== undefined && dto.lng !== null;
@@ -104,13 +107,17 @@ export class NegocioService {
     const limit = Math.min(Math.max(dto.limit ?? 20, 1), 50);
     const offset = (page - 1) * limit;
 
-    // Condiciones WHERE dinámicas (valores interpolados, nunca concatenados).
+    // Regla de negocio: un no-ADMIN nunca puede ver oculto=true,
+    // sin importar lo que envíe en el query param. No es un default, es forzado.
+    const esAdmin = rol === Rol.ADMIN;
+    const ocultoEfectivo = esAdmin ? dto.oculto : false;
+
     const condiciones: Prisma.Sql[] = [];
     if (dto.categoriaId) {
       condiciones.push(Prisma.sql`n."categoriaId" = ${dto.categoriaId}`);
     }
-    if (dto.oculto !== undefined && dto.oculto !== null) {
-      condiciones.push(Prisma.sql`n."oculto" = ${dto.oculto}`);
+    if (ocultoEfectivo !== undefined && ocultoEfectivo !== null) {
+      condiciones.push(Prisma.sql`n."oculto" = ${ocultoEfectivo}`);
     }
     if (dto.fuente) {
       condiciones.push(Prisma.sql`n."fuente" = ${dto.fuente}`);
@@ -174,9 +181,14 @@ export class NegocioService {
     };
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, rol: string) {
     const row = await this.buscarNegocioRaw(id);
     if (!row) {
+      throw new NotFoundException(`El negocio con id "${id}" no existe.`);
+    }
+    // Mismo mensaje que "no existe" a propósito: no revelamos a un no-ADMIN
+    // que el registro existe pero está oculto.
+    if (row.oculto && rol !== Rol.ADMIN) {
       throw new NotFoundException(`El negocio con id "${id}" no existe.`);
     }
     return this.mapearNegocio(row);
@@ -226,8 +238,10 @@ export class NegocioService {
     if (punto) sets.push(Prisma.sql`"ubicacion" = ${punto}`);
 
     if (sets.length === 0) {
-      return this.findOne(id);
+      return this.findOne(id, Rol.ADMIN);
     }
+
+    sets.push(Prisma.sql`"updatedAt" = now()`);
 
     const coords = this.geoService.seleccionarCoordenadas('ubicacion', 'n');
     const sql = Prisma.sql`

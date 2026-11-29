@@ -68,6 +68,7 @@ model Categoria {
   id     String      @id @default(cuid())
   nombre String      @unique
   tipo   TipoNegocio
+  grupo  String?
 
   negocios Negocio[]
 
