@@ -1,0 +1,301 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma, Rol } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
+import cuid from 'cuid';
+import { PrismaService } from '../prisma/prisma.service';
+import { QueryUsuarioDto } from './dto/query-usuario.dto';
+import { UpdateUsuarioDto } from './dto/update-usuario.dto';
+import { parse } from 'csv-parse/sync';
+import { stringify } from 'csv-stringify/sync';
+
+@Injectable()
+export class UsuariosService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(dto: QueryUsuarioDto) {
+    const page = Math.max(dto.page ?? 1, 1);
+    const limit = Math.min(Math.max(dto.limit ?? 20, 1), 50);
+    const offset = (page - 1) * limit;
+
+    const where: Prisma.UsuarioWhereInput = {};
+    if (dto.rol) where.rol = dto.rol;
+    if (dto.activo !== undefined && dto.activo !== null) where.activo = dto.activo;
+    if (dto.search) {
+      where.OR = [
+        { email: { contains: dto.search, mode: 'insensitive' } },
+        { username: { contains: dto.search, mode: 'insensitive' } },
+      ];
+    }
+
+    const [data, total] = await Promise.all([
+      this.prisma.usuario.findMany({
+        where,
+        select: {
+          id: true,
+          email: true,
+          username: true,
+          rol: true,
+          activo: true,
+          fotoPerfil: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        skip: offset,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.usuario.count({ where }),
+    ]);
+
+    return { data, total, page, limit };
+  }
+
+  async findOne(id: string) {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        rol: true,
+        activo: true,
+        fotoPerfil: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+    if (!usuario) {
+      throw new NotFoundException(`El usuario con id "${id}" no existe.`);
+    }
+    return usuario;
+  }
+
+  async update(id: string, dto: UpdateUsuarioDto) {
+    const existente = await this.prisma.usuario.findUnique({ where: { id } });
+    if (!existente) {
+      throw new NotFoundException(`El usuario con id "${id}" no existe.`);
+    }
+
+    // Último admin: bloquear si este admin se desactiva o quita el rol siendo el único activo.
+    const esAdmin = existente.rol === Rol.ADMIN;
+    const seguiriaSiendoAdmin = dto.rol !== undefined ? dto.rol === Rol.ADMIN : esAdmin;
+    const seguiraActivo = dto.activo !== undefined ? dto.activo : existente.activo;
+
+    if (esAdmin && (!seguiriaSiendoAdmin || !seguiraActivo)) {
+      const adminsActivos = await this.prisma.usuario.count({
+        where: { rol: Rol.ADMIN, activo: true },
+      });
+      if (adminsActivos <= 1) {
+        throw new BadRequestException(
+          'No se puede desactivar o quitar el rol al último administrador activo.',
+        );
+      }
+    }
+
+    // Duplicados de email/username solo si cambian.
+    if (dto.email && dto.email !== existente.email) {
+      const dup = await this.prisma.usuario.findUnique({ where: { email: dto.email } });
+      if (dup) {
+        throw new ConflictException(`El email "${dto.email}" ya está en uso.`);
+      }
+    }
+    if (dto.username && dto.username !== existente.username) {
+      const dup = await this.prisma.usuario.findUnique({ where: { username: dto.username } });
+      if (dup) {
+        throw new ConflictException(`El username "${dto.username}" ya está en uso.`);
+      }
+    }
+
+    const updated = await this.prisma.usuario.update({
+      where: { id },
+      data: {
+        ...(dto.rol !== undefined && { rol: dto.rol }),
+        ...(dto.activo !== undefined && { activo: dto.activo }),
+        ...(dto.username !== undefined && { username: dto.username }),
+        ...(dto.email !== undefined && { email: dto.email }),
+        ...(dto.fotoPerfil !== undefined && { fotoPerfil: dto.fotoPerfil }),
+      },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        rol: true,
+        activo: true,
+        fotoPerfil: true,
+        updatedAt: true,
+      },
+    });
+
+    return updated;
+  }
+
+  async remove(id: string) {
+    const existente = await this.prisma.usuario.findUnique({ where: { id } });
+    if (!existente) {
+      throw new NotFoundException(`El usuario con id "${id}" no existe.`);
+    }
+
+    // Último admin: bloquear si este admin activo es el único.
+    if (existente.rol === Rol.ADMIN && existente.activo) {
+      const adminsActivos = await this.prisma.usuario.count({
+        where: { rol: Rol.ADMIN, activo: true },
+      });
+      if (adminsActivos <= 1) {
+        throw new BadRequestException(
+          'No se puede desactivar al último administrador activo.',
+        );
+      }
+    }
+
+    const updated = await this.prisma.usuario.update({
+      where: { id },
+      data: { activo: false },
+      select: {
+        id: true,
+        email: true,
+        activo: true,
+        updatedAt: true,
+      },
+    });
+
+    return { message: 'Usuario desactivado correctamente.', usuario: updated };
+  }
+
+  async exportCSV() {
+    const usuarios = await this.prisma.usuario.findMany({
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        rol: true,
+        activo: true,
+        fotoPerfil: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const records = usuarios.map((u) => ({
+      id: u.id,
+      email: u.email,
+      username: u.username,
+      rol: u.rol,
+      activo: u.activo,
+      fotoPerfil: u.fotoPerfil ?? '',
+      createdAt: u.createdAt.toISOString(),
+      updatedAt: u.updatedAt.toISOString(),
+    }));
+
+    return stringify(records, { header: true });
+  }
+
+  async importCSV(fileBuffer: Buffer) {
+    const records: any[] = parse(fileBuffer, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+    });
+
+    const resultados: Array<{
+      email: string | null;
+      username: string | null;
+      rol?: Rol;
+      status: 'creado' | 'actualizado' | 'error';
+      password?: string;
+      error?: string;
+    }> = [];
+
+    for (const record of records) {
+      const email = record.email?.trim();
+      const username = record.username?.trim();
+      const rol = (record.rol || 'USUARIO') as Rol;
+
+      if (!email || !username) {
+        resultados.push({
+          email,
+          username,
+          status: 'error',
+          error: 'email y username son obligatorios.',
+        });
+        continue;
+      }
+
+      try {
+        const existente = await this.prisma.usuario.findUnique({ where: { email } });
+        const passwordTemporal =
+          Math.random().toString(36).slice(-10) + 'Aa1!';
+
+        if (existente) {
+          // Protección último admin: no quitar rol ADMIN al único admin activo.
+          if (
+            existente.rol === Rol.ADMIN &&
+            existente.activo === true &&
+            rol !== Rol.ADMIN
+          ) {
+            const adminsActivos = await this.prisma.usuario.count({
+              where: { rol: Rol.ADMIN, activo: true },
+            });
+            if (adminsActivos <= 1) {
+              resultados.push({
+                email,
+                username,
+                rol,
+                status: 'error',
+                error: 'No se puede quitar el rol al último administrador activo.',
+              });
+              continue;
+            }
+          }
+
+          await this.prisma.usuario.update({
+            where: { id: existente.id },
+            data: {
+              username,
+              rol,
+            },
+          });
+          resultados.push({
+            email,
+            username,
+            rol,
+            status: 'actualizado',
+            password: '(mantiene contraseña actual)',
+          });
+        } else {
+          const passwordHash = await bcrypt.hash(passwordTemporal, 10);
+          await this.prisma.usuario.create({
+            data: {
+              id: cuid(),
+              email,
+              username,
+              passwordHash,
+              rol,
+            },
+          });
+          resultados.push({
+            email,
+            username,
+            rol,
+            status: 'creado',
+            password: passwordTemporal,
+          });
+        }
+      } catch (err: any) {
+        resultados.push({
+          email,
+          username,
+          status: 'error',
+          error: err.message || 'Error desconocido.',
+        });
+      }
+    }
+
+    return { total: resultados.length, resultados };
+  }
+}

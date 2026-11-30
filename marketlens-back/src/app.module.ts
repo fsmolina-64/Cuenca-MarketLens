@@ -10,6 +10,9 @@ import { RolesGuard } from './auth/guards/roles.guard';
 import { NegocioModule } from './negocios/negocios.module';
 import { BrechasModule } from './brechas/brechas.module';
 import { ConsultasPuntoModule } from './consultas-punto/consultas-punto.module';
+import { FavoritoModule } from './favoritos/favoritos.module';
+import { NotificacionModule } from './notificaciones/notificaciones.module';
+import { UsuariosModule } from './usuarios/usuarios.module';
 
 @Module({
   imports: [
@@ -20,6 +23,9 @@ import { ConsultasPuntoModule } from './consultas-punto/consultas-punto.module';
     NegocioModule,
     BrechasModule,
     ConsultasPuntoModule,
+    FavoritoModule,
+    NotificacionModule,
+    UsuariosModule,
   ],
   controllers: [AppController, AuthController],
   providers: [

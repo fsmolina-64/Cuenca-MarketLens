@@ -23,7 +23,7 @@ export class ConsultasPuntoController {
 
   @Post()
   create(@Body() dto: CreateConsultaPuntoDto, @Req() req: UsuarioRequest) {
-    return this.consultasPuntoService.create(dto, req.user.id);
+    return this.consultasPuntoService.create(dto, req.user.id, req.user.rol);
   }
 
   @Get()

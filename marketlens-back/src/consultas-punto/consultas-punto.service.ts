@@ -32,7 +32,7 @@ export class ConsultasPuntoService {
     private readonly brechasService: BrechasService,
   ) {}
 
-  async create(dto: CreateConsultaPuntoDto, usuarioId: string) {
+  async create(dto: CreateConsultaPuntoDto, usuarioId: string, rol: string) {
     // 1. Validar coordenadas explícitamente (mensaje más claro si el valor es basura).
     this.geoService.validarCoordenadas(dto.lat, dto.lng);
 
@@ -51,7 +51,7 @@ export class ConsultasPuntoService {
         page: 1,
         limit: 50,
       },
-      Rol.ADMIN,
+      rol,
     );
 
     // 4. Brechas del punto.
