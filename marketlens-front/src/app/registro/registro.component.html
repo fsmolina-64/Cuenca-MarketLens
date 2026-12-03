@@ -1,0 +1,52 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/registro" aria-label="Cuenca MarketLens"><img class="brand-logo" [src]="images.logoPrincipal" alt="Cuenca MarketLens"></a>
+    <a class="top-link" routerLink="/login">Iniciar sesión <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <section class="content">
+    <div class="coordinates" aria-hidden="true">AZUAY · ECUADOR<br>ANÁLISIS URBANO · CUENCA</div>
+    <img class="page-cover" [src]="images.portadaFacebook" alt="Cuenca MarketLens: geoportal de El Cebollar">
+    <article class="card">
+      <div class="card-heading">
+        <span class="eyebrow"><i></i> ACCESO A MARKETLENS</span>
+        <h1>Crea tu cuenta</h1>
+        <p>Explora los datos que dan forma a Cuenca.</p>
+      </div>
+
+      @if (successMessage) {
+        <div class="notice success" role="status">{{ successMessage }} <a routerLink="/login">Iniciar sesión →</a></div>
+      }
+      @if (errorMessage) { <div class="notice error" role="alert">{{ errorMessage }}</div> }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label for="username">Nombre de usuario</label>
+        <div class="input-wrap"><span aria-hidden="true">@</span><input id="username" formControlName="username" autocomplete="username" placeholder="analista_cuenca" /></div>
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <small class="field-error">Usa de 3 a 30 letras, números o guion bajo.</small>
+        }
+
+        <label for="email">Correo electrónico</label>
+        <div class="input-wrap"><span aria-hidden="true">✉</span><input id="email" type="email" formControlName="email" autocomplete="email" placeholder="tu@correo.com" /></div>
+        @if (form.controls.email.touched && form.controls.email.invalid) { <small class="field-error">Escribe un correo electrónico válido.</small> }
+
+        <label for="password">Contraseña <span class="label-hint">Mínimo 8 caracteres</span></label>
+        <div class="input-wrap"><span aria-hidden="true">⌑</span><input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password" placeholder="Crea una contraseña" /><button class="reveal" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">{{ showPassword ? 'Ocultar' : 'Ver' }}</button></div>
+        <div class="strength" [attr.data-strength]="passwordStrength" aria-live="polite"><div class="strength-track"><span></span></div><small>{{ strengthLabel }}</small></div>
+        @if (form.controls.password.touched && form.controls.password.invalid) { <small class="field-error">La contraseña debe tener al menos 8 caracteres.</small> }
+
+        <label for="confirmPassword">Confirmar contraseña</label>
+        <div class="input-wrap"><span aria-hidden="true">✓</span><input id="confirmPassword" [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" placeholder="Repite tu contraseña" /></div>
+        @if (form.controls.confirmPassword.touched && !passwordsMatch) { <small class="field-error">Las contraseñas no coinciden.</small> }
+
+        <label class="terms"><input type="checkbox" formControlName="terms" /><span>Acepto los <a href="/terminos" target="_blank" rel="noopener">términos de servicio</a> y la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+        @if (form.controls.terms.touched && form.controls.terms.invalid) { <small class="field-error terms-error">Debes aceptar los términos para continuar.</small> }
+
+        <button class="submit" type="submit" [disabled]="submitting">{{ submitting ? 'Creando cuenta…' : 'Crear cuenta' }} <span aria-hidden="true">→</span></button>
+      </form>
+      <footer class="card-footer">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión aquí</a></footer>
+    </article>
+    <p class="caption">MARKETLENS · INTELIGENCIA GEOESPACIAL PARA CUENCA</p>
+  </section>
+  <footer class="site-footer"><span>© 2026 Cuenca MarketLens</span><span>Datos para comprender la ciudad.</span></footer>
+</main>

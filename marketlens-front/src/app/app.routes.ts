@@ -1,3 +1,17 @@
 import { Routes } from '@angular/router';
+import { RegistroComponent } from './registro/registro.component';
+import { AdminLoginComponent } from './auth/admin-login.component';
+import { LoginComponent } from './auth/login.component';
+import { Landing } from './landing/landing';
+import { SolicitarRecuperacionComponent } from './auth/solicitar-recuperacion.component';
+import { RestablecerContrasenaComponent } from './auth/restablecer-contrasena.component';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: 'admin/login', component: AdminLoginComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'registro', component: RegistroComponent },
+  { path: 'recuperar-clave', component: SolicitarRecuperacionComponent },
+  { path: 'restablecer-clave', component: RestablecerContrasenaComponent },
+  { path: '', component: Landing, pathMatch: 'full' },
+  { path: '**', redirectTo: '' },
+];
