@@ -13,6 +13,8 @@ import { ConsultasPuntoModule } from './consultas-punto/consultas-punto.module';
 import { FavoritoModule } from './favoritos/favoritos.module';
 import { NotificacionModule } from './notificaciones/notificaciones.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
+import { AuditoriaModule } from './auditoria/auditoria.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     FavoritoModule,
     NotificacionModule,
     UsuariosModule,
+    AuditoriaModule,
+    DashboardModule,
   ],
   controllers: [AppController, AuthController],
   providers: [

@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { Prisma, Rol } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { GeoService } from '../common/geo/geo.service';
+import { GeoService, PerfilDemografico } from '../common/geo/geo.service';
 import { generarId } from '../common/id/id.util';
 import { NegocioService } from '../negocios/negocios.service';
 import { BrechasService } from '../brechas/brechas.service';
@@ -62,12 +62,19 @@ export class ConsultasPuntoService {
       limit: 10,
     });
 
+    // 4.5. Perfil demográfico del entorno (interpolación areal sobre sectores_censales).
+    const perfilDemografico: PerfilDemografico =
+      await this.geoService.calcularPerfilDemografico({
+        lat: dto.lat,
+        lng: dto.lng,
+        radioMetros: dto.radioMetros,
+      });
+
     // 5. Armar objeto resultado.
     const resultado = {
       negociosCercanos: negociosCercanos.data,
       brechas: brechas.categoriasSugeridas,
-      perfilDemografico: null,
-      // TODO: perfilDemografico pendiente — sectores_censales vacío hasta cargar Censo INEC 2022.
+      perfilDemografico,
     };
 
     // 6. INSERT crudo (id, usuarioId, ubicacion, resultado::jsonb, esFavorito, fecha).

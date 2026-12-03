@@ -7,6 +7,7 @@ import { Prisma, Rol } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { GeoService } from '../common/geo/geo.service';
 import { generarId } from '../common/id/id.util';
+import { AuditLogService, ACCION_AUDITORIA } from '../common/audit/audit-log.service';
 import { CreateNegocioDto } from './dto/create-negocio.dto';
 import { UpdateNegocioDto } from './dto/update-negocio.dto';
 import { QueryNegocioDto } from './dto/query-negocio.dto';
@@ -39,6 +40,7 @@ export class NegocioService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly geoService: GeoService,
+    private readonly auditLogService: AuditLogService,
   ) {}
 
   async create(dto: CreateNegocioDto, usuarioId: string) {
@@ -55,16 +57,18 @@ export class NegocioService {
     // 2. Coordenadas válidas (lanza 400 si no).
     this.geoService.validarCoordenadas(dto.lat, dto.lng);
 
-    // 3. INSERT único con geometría y RETURNING (ubicacion es NOT NULL y Unsupported).
+    // 3. INSERT único con geometría y RETURNING, más el registro de auditoría,
+    //    en la misma transacción: si el audit log falla, el negocio tampoco se crea.
     const punto = this.geoService.puntoSql(dto.lat, dto.lng);
     const coords = this.geoService.seleccionarCoordenadas('ubicacion');
+    const id = generarId();
 
     const sql = Prisma.sql`
       INSERT INTO "negocios" (
         "id", "nombre", "categoriaId", "descripcion", "ubicacion", "direccion", "creadoPorId", "updatedAt"
       )
       VALUES (
-        ${generarId()},
+        ${id},
         ${dto.nombre},
         ${dto.categoriaId},
         ${dto.descripcion ?? null},
@@ -79,11 +83,23 @@ export class NegocioService {
         ${coords}
     `;
 
-    const rows: any[] = await this.prisma.$queryRaw(sql);
-    const [row] = rows;
-    if (!row) {
-      throw new BadRequestException('No se pudo crear el negocio.');
-    }
+    const row = await this.prisma.$transaction(async (tx) => {
+      const rows: any[] = await tx.$queryRaw(sql);
+      const [insertado] = rows;
+      if (!insertado) {
+        throw new BadRequestException('No se pudo crear el negocio.');
+      }
+
+      await this.auditLogService.registrar(tx, {
+        adminId: usuarioId,
+        accion: ACCION_AUDITORIA.CREAR,
+        entidad: 'Negocio',
+        entidadId: insertado.id,
+        detalle: { nombre: insertado.nombre, categoriaId: insertado.categoriaId },
+      });
+
+      return insertado;
+    });
 
     return this.mapearNegocio(row, categoria);
   }
@@ -225,25 +241,32 @@ export class NegocioService {
       punto = this.geoService.puntoSql(dto.lat, dto.lng);
     }
 
-    // 4. SET dinámico solo con los campos enviados.
+    // 4. SET dinámico solo con los campos enviados, y lista paralela de
+    //    nombres de columna para el detalle del audit log.
     const sets: Prisma.Sql[] = [];
+    const camposModificados: string[] = [];
     const agregar = (columna: string, valor: unknown) => {
       sets.push(Prisma.sql`${Prisma.raw(`"${columna}"`)} = ${valor}`);
+      camposModificados.push(columna);
     };
     if (dto.nombre !== undefined) agregar('nombre', dto.nombre);
     if (dto.categoriaId !== undefined) agregar('categoriaId', dto.categoriaId);
     if (dto.descripcion !== undefined) agregar('descripcion', dto.descripcion ?? null);
     if (dto.direccion !== undefined) agregar('direccion', dto.direccion ?? null);
     if (dto.oculto !== undefined) agregar('oculto', dto.oculto);
-    if (punto) sets.push(Prisma.sql`"ubicacion" = ${punto}`);
+    if (punto) {
+      sets.push(Prisma.sql`"ubicacion" = ${punto}`);
+      camposModificados.push('ubicacion');
+    }
 
     if (sets.length === 0) {
+      // Nada que actualizar: no se toca la DB y no se audita un no-op.
       return this.findOne(id, Rol.ADMIN);
     }
 
     sets.push(Prisma.sql`"updatedAt" = now()`);
 
-    const coords = this.geoService.seleccionarCoordenadas('ubicacion', 'n');
+    const coords = this.geoService.seleccionarCoordenadas('ubicacion');
     const sql = Prisma.sql`
       UPDATE "negocios"
       SET ${Prisma.join(sets, ', ')}
@@ -254,14 +277,25 @@ export class NegocioService {
         ${coords}
     `;
 
-    const rows: any[] = await this.prisma.$queryRaw(sql);
-    const [row] = rows;
-    if (!row) {
-      throw new NotFoundException(`El negocio con id "${id}" no existe.`);
-    }
+    const row = await this.prisma.$transaction(async (tx) => {
+      const rows: any[] = await tx.$queryRaw(sql);
+      const [actualizado] = rows;
+      if (!actualizado) {
+        throw new NotFoundException(`El negocio con id "${id}" no existe.`);
+      }
 
-    const categoriaIdFinal =
-      dto.categoriaId ?? existente.categoria_id;
+      await this.auditLogService.registrar(tx, {
+        adminId: usuarioId,
+        accion: ACCION_AUDITORIA.ACTUALIZAR,
+        entidad: 'Negocio',
+        entidadId: id,
+        detalle: { camposModificados },
+      });
+
+      return actualizado;
+    });
+
+    const categoriaIdFinal = dto.categoriaId ?? existente.categoria_id;
     const categoria = await this.prisma.categoria.findUnique({
       where: { id: categoriaIdFinal },
     });
@@ -273,7 +307,7 @@ export class NegocioService {
     });
   }
 
-  async remove(id: string) {
+  async remove(id: string, usuarioId: string) {
     // La migración de cascada (FavoritoNegocio → Cascade, Notificacion → SetNull)
     // ya está aplicada, por lo que delete funciona sin violar claves foráneas.
     const existe = await this.prisma.negocio.findUnique({ where: { id } });
@@ -281,7 +315,18 @@ export class NegocioService {
       throw new NotFoundException(`El negocio con id "${id}" no existe.`);
     }
 
-    await this.prisma.negocio.delete({ where: { id } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.negocio.delete({ where: { id } });
+
+      await this.auditLogService.registrar(tx, {
+        adminId: usuarioId,
+        accion: ACCION_AUDITORIA.ELIMINAR,
+        entidad: 'Negocio',
+        entidadId: id,
+        detalle: { nombre: existe.nombre },
+      });
+    });
+
     return { message: 'Negocio eliminado correctamente.' };
   }
 

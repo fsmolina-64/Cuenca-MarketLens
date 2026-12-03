@@ -21,6 +21,8 @@ import { QueryUsuarioDto } from './dto/query-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 
+type UsuarioRequest = Request & { user: { id: string; rol: string } };
+
 @Roles(Rol.ADMIN)
 @Controller('usuarios')
 export class UsuariosController {
@@ -53,12 +55,12 @@ export class UsuariosController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateUsuarioDto) {
-    return this.usuariosService.update(id, dto);
+  update(@Param('id') id: string, @Body() dto: UpdateUsuarioDto, @Req() req: UsuarioRequest) {
+    return this.usuariosService.update(id, dto, req.user.id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.usuariosService.remove(id);
+  remove(@Param('id') id: string, @Req() req: UsuarioRequest) {
+    return this.usuariosService.remove(id, req.user.id);
   }
 }

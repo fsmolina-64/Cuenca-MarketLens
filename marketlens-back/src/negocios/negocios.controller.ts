@@ -47,7 +47,7 @@ export class NegocioController {
 
   @Roles(Rol.ADMIN)
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.negociosService.remove(id);
+  remove(@Param('id') id: string, @Req() req: UsuarioRequest) {
+    return this.negociosService.remove(id, req.user.id);
   }
 }
