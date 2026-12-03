@@ -1,0 +1,5 @@
+﻿email,username,rol,activo,fotoPerfil
+nuevo.usuario@test.local,nuevo_usuario,USUARIO,true,
+admin@marketlens.local,admin_actualizado,ADMIN,true,
+nuevo.usuario@test.local,nuevo_usuario_dup,USUARIO,true,
+,usuario_sin_email,USUARIO,true,

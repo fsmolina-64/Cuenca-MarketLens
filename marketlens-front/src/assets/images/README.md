@@ -4,9 +4,9 @@ Los siguientes archivos ya están colocados en esta carpeta:
 
 | Archivo | Constante TypeScript | Uso sugerido |
 |---------|---------------------|--------------|
-| `marketlens-logo.png` | `IMAGES.logoPrincipal` | Logo principal en headers y pie de página |
-| `marketlens-cover.png` | `IMAGES.portadaFacebook` | Portada de landing y pantallas de acceso |
-| `marketlens-mark.png` | `IMAGES.fotoPerfil` | Isotipo y favicon |
+| `Logo principal@1x.png` | `IMAGES.logoPrincipal` | Logo principal en headers y pie de página |
+| `Portada Facebook@1x.png` | `IMAGES.portadaFacebook` | Portada de landing y pantallas de acceso |
+| `Foto de perfil@1x.png` | `IMAGES.fotoPerfil` | Isotipo y favicon |
 
 ## Cómo usarlas en un componente Angular
 

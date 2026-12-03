@@ -1,14 +1,4 @@
-<header class="site-header">
-  <a class="brand" href="/" aria-label="Cuenca MarketLens, inicio">
-    <img class="brand-logo" [src]="images.logoPrincipal" alt="Cuenca MarketLens">
-  </a>
-  <button class="menu-toggle" type="button" (click)="menuOpen.update(v => !v)" [attr.aria-expanded]="menuOpen()" aria-label="Abrir menú"><span></span><span></span><span></span></button>
-  <nav class="header-nav" [class.is-open]="menuOpen()" aria-label="Navegación principal">
-    <a href="#metodologia" (click)="closeMenu()">Metodología</a>
-    <a class="login-link" href="/login" (click)="closeMenu()">Iniciar sesión</a>
-    <a class="button button-dark header-cta" href="/registro" (click)="closeMenu()">Regístrate <span aria-hidden="true">↗</span></a>
-  </nav>
-</header>
+<app-site-header />
 
 <main>
   <section class="hero page-wrap">
@@ -61,4 +51,4 @@
   </section>
 </main>
 
-<footer class="site-footer"><a class="brand footer-brand" href="/" aria-label="Cuenca MarketLens, inicio"><img class="brand-logo" [src]="images.logoPrincipal" alt="Cuenca MarketLens"></a><nav class="footer-links" aria-label="Enlaces legales"><a href="#terminos">Términos</a><a href="#privacidad">Privacidad</a><a href="mailto:contacto@cuencamarketlens.ec">Contacto</a></nav><p>© 2026 Cuenca MarketLens <span>·</span> Proyecto académico</p></footer>
+<app-site-footer />

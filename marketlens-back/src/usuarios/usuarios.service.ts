@@ -237,12 +237,14 @@ export class UsuariosService {
     return stringify(records, { header: true });
   }
 
-  async importCSV(fileBuffer: Buffer) {
+  async importCSV(fileBuffer: Buffer, usuarioId: string) {
     const records: any[] = parse(fileBuffer, {
       columns: true,
       skip_empty_lines: true,
       trim: true,
     });
+
+    const loteId = cuid();
 
     const resultados: Array<{
       email: string | null;
@@ -253,7 +255,9 @@ export class UsuariosService {
       error?: string;
     }> = [];
 
-    for (const record of records) {
+    for (let i = 0; i < records.length; i++) {
+      const record = records[i];
+      const fila = i + 2; // +2: la fila 1 del CSV es el header
       const email = record.email?.trim();
       const username = record.username?.trim();
       const rol = (record.rol || 'USUARIO') as Rol;
@@ -295,13 +299,21 @@ export class UsuariosService {
             }
           }
 
-          await this.prisma.usuario.update({
-            where: { id: existente.id },
-            data: {
-              username,
-              rol,
-            },
+          await this.prisma.$transaction(async (tx) => {
+            await tx.usuario.update({
+              where: { id: existente.id },
+              data: { username, rol },
+            });
+
+            await this.auditLogService.registrar(tx, {
+              adminId: usuarioId,
+              accion: ACCION_AUDITORIA.ACTUALIZAR,
+              entidad: 'Usuario',
+              entidadId: existente.id,
+              detalle: { loteId, fila, email, camposModificados: ['username', 'rol'] },
+            });
           });
+
           resultados.push({
             email,
             username,
@@ -311,15 +323,28 @@ export class UsuariosService {
           });
         } else {
           const passwordHash = await bcrypt.hash(passwordTemporal, 10);
-          await this.prisma.usuario.create({
-            data: {
-              id: cuid(),
-              email,
-              username,
-              passwordHash,
-              rol,
-            },
+          const nuevoId = cuid();
+
+          await this.prisma.$transaction(async (tx) => {
+            await tx.usuario.create({
+              data: {
+                id: nuevoId,
+                email,
+                username,
+                passwordHash,
+                rol,
+              },
+            });
+
+            await this.auditLogService.registrar(tx, {
+              adminId: usuarioId,
+              accion: ACCION_AUDITORIA.CREAR,
+              entidad: 'Usuario',
+              entidadId: nuevoId,
+              detalle: { loteId, fila, email, rol },
+            });
           });
+
           resultados.push({
             email,
             username,

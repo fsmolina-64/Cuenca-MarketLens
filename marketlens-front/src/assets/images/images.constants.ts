@@ -13,9 +13,9 @@
  * <img [src]="IMAGES.fotoPerfil" alt="Foto de perfil">
  */
 export const IMAGES = {
-  logoPrincipal: 'assets/images/marketlens-logo.png',
-  portadaFacebook: 'assets/images/marketlens-cover.png',
-  fotoPerfil: 'assets/images/marketlens-mark.png',
+  logoPrincipal: 'assets/images/Logo%20principal%401x.png',
+  portadaFacebook: 'assets/images/Portada%20Facebook%401x.png',
+  fotoPerfil: 'assets/images/Foto%20de%20perfil%401x.png',
 } as const;
 
 export type ImageKey = keyof typeof IMAGES;

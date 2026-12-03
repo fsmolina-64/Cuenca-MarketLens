@@ -45,8 +45,8 @@ export class UsuariosController {
 
   @Post('csv-import')
   @UseInterceptors(FileInterceptor('file'))
-  async importCSV(@UploadedFile() file: any) {
-    return this.usuariosService.importCSV(file.buffer);
+  async importCSV(@UploadedFile() file: any, @Req() req: UsuarioRequest) {
+    return this.usuariosService.importCSV(file.buffer, req.user.id);
   }
 
   @Get(':id')

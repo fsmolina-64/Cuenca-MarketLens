@@ -10,7 +10,7 @@ label { display:block; margin:0 0 7px; color:#243247; font-size:12px; font-weigh
 @keyframes card-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }@keyframes error-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }@keyframes spin { to { transform:rotate(360deg); } }
 @media(max-width:600px) { .topbar { height:56px; }.topbar-note { display:none; }.login-area { min-height:calc(100vh - 168px); padding:68px 16px 42px; }.coordinates { top:15px; left:18px; font-size:8px; }.system-mark { display:none; }.login-card { padding:27px 22px 24px; }.footer { grid-template-columns:1fr; gap:14px; padding:18px 20px; }.footer nav { gap:16px; flex-wrap:wrap; }.footer small { grid-column:auto; line-height:1.5; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; } }
-.brand-logo{display:block;width:180px;height:58px;object-fit:cover}
+.brand-logo{display:block;width:180px;height:58px;object-fit:contain}
 .page-cover{display:block;width:min(380px,100%);height:auto;margin:0 auto 18px;border:1px solid #e7e1d3;border-radius:4px;background:#faf9f6}
 .footer-brand .brand-logo{width:150px;height:48px}
 @media(max-width:600px){.brand-logo{width:155px;height:50px}.page-cover{width:min(340px,100%);margin-bottom:14px}.footer-brand .brand-logo{width:140px;height:45px}}

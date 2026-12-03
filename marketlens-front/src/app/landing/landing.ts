@@ -1,15 +1,17 @@
-import { AfterViewInit, Component, OnDestroy, signal } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy } from '@angular/core';
 import { IMAGES } from '../../assets/images/images.constants';
+import { SiteFooterComponent } from '../shared/site-footer.component';
+import { SiteHeaderComponent } from '../shared/site-header.component';
 
 @Component({
   selector: 'app-landing',
   standalone: true,
+  imports: [SiteHeaderComponent, SiteFooterComponent],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })
 export class Landing implements AfterViewInit, OnDestroy {
   protected readonly images = IMAGES;
-  protected readonly menuOpen = signal(false);
   private observer?: IntersectionObserver;
 
   ngAfterViewInit(): void {
@@ -26,5 +28,4 @@ export class Landing implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void { this.observer?.disconnect(); }
-  protected closeMenu(): void { this.menuOpen.set(false); }
 }
