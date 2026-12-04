@@ -1,8 +1,5 @@
 <main class="login-page">
-  <header class="topbar">
-    <a class="brand" routerLink="/" aria-label="Cuenca MarketLens, inicio"><img class="brand-logo" [src]="images.logoPrincipal" alt="Cuenca MarketLens"></a>
-    <span class="topbar-note">INTELIGENCIA TERRITORIAL</span>
-  </header>
+  <app-site-header />
 
   <section class="login-area" aria-labelledby="login-title">
     <div class="coordinates" aria-hidden="true">LAT: -02° 53′ 51″ S<br />LON: -79° 00′ 16″ W<br />ELEV: 2,580m • AZUAY GEO-DATUM</div>
@@ -51,5 +48,5 @@
     <div class="system-mark" aria-hidden="true">SYS.VER // 3.4.2-PRO<br />SIG-CUENCA SECTOR URBANO</div>
   </section>
 
-  <footer class="footer"><a class="brand footer-brand" routerLink="/"><img class="brand-logo" [src]="images.logoPrincipal" alt="Cuenca MarketLens"></a><nav aria-label="Enlaces informativos"><a href="#terminos">Términos de servicio</a><a href="#privacidad">Privacidad</a><a href="mailto:contacto@marketlens.ec">Contacto</a></nav><small></small></footer>
-</main>© 2026 Cuenca MarketLens. Plataforma de Inteligencia Geoespacial.
+  <footer class="site-footer"><span>© 2026 Cuenca MarketLens</span><span>Datos para comprender la ciudad.</span></footer>
+</main>

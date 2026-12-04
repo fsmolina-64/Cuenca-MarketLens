@@ -5,11 +5,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from './auth.service';
 import { IMAGES } from '../../assets/images/images.constants';
+import { SiteHeaderComponent } from '../shared/site-header.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, SiteHeaderComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })

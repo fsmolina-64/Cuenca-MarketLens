@@ -1,5 +1,5 @@
-import { Component, HostListener, OnDestroy, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, HostListener, inject, OnDestroy, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { IMAGES } from '../../assets/images/images.constants';
 
 const SCROLL_SHADOW_THRESHOLD = 12;
@@ -12,6 +12,7 @@ const SCROLL_SHADOW_THRESHOLD = 12;
     <header
       class="site-header"
       [class.is-scrolled]="scrolled()"
+      [class.is-admin-page]="isAdminPage()"
     >
       <a class="brand" routerLink="/" aria-label="Cuenca MarketLens, inicio">
         <img [src]="images.logoPrincipal" alt="Cuenca MarketLens">
@@ -25,9 +26,15 @@ const SCROLL_SHADOW_THRESHOLD = 12;
         <a routerLink="/alcance" (click)="closeMenu()">Alcance</a>
         <a routerLink="/contacto" fragment="equipo" (click)="closeMenu()">Equipo - Contacto</a>
         <a routerLink="/terminos" (click)="closeMenu()">Términos</a>
-        <a class="login-link" routerLink="/login" (click)="closeMenu()">Iniciar sesión</a>
-        <a class="button button-dark header-cta" routerLink="/registro" (click)="closeMenu()">Regístrate <span aria-hidden="true">↗</span></a>
-        <a class="admin-link" routerLink="/admin/login" (click)="closeMenu()">Acceso administrativo</a>
+        @if (!isLoginPage()) {
+          <a class="login-link" routerLink="/login" (click)="closeMenu()">Iniciar sesión</a>
+        }
+        @if (!isRegisterPage()) {
+          <a class="button button-dark header-cta" routerLink="/registro" (click)="closeMenu()">Regístrate <span aria-hidden="true">↗</span></a>
+        }
+        @if (!isAdminPage()) {
+          <a class="admin-link" routerLink="/admin/login" (click)="closeMenu()">Acceso administrativo</a>
+        }
       </nav>
     </header>
   `,
@@ -69,6 +76,15 @@ const SCROLL_SHADOW_THRESHOLD = 12;
       --header-border: rgba(var(--navy-rgb), .14);
       backdrop-filter:blur(18px);
     }
+    .site-header.is-admin-page{--header-bg:rgba(11,25,42,.94);--header-border:rgba(190,207,227,.16);--header-shadow:0 8px 24px rgba(2,11,21,.18)}
+    .site-header.is-admin-page.is-scrolled{--header-bg:rgba(11,25,42,.98);--header-shadow:0 12px 28px rgba(2,11,21,.28)}
+    .site-header.is-admin-page .brand img{filter:brightness(0) invert(1)}
+    .site-header.is-admin-page .header-nav>a:not(.button){color:#c5d0de}
+    .site-header.is-admin-page .header-nav>a:not(.button):hover{color:#fff}
+    .site-header.is-admin-page .header-nav>a:not(.button)::after{background:#c5d0de}
+    .site-header.is-admin-page .login-link{border-color:#a9bacd;color:#f3f5f8!important;background:rgba(255,255,255,.04)}
+    .site-header.is-admin-page .login-link:hover{color:var(--navy)!important}
+    .site-header.is-admin-page .admin-link{color:#c5d0de}
 
     .brand{display:flex;width:190px;height:60px;align-items:center;overflow:hidden}
     .brand img{width:100%;height:100%;object-fit:contain;transition:transform .3s ease}
@@ -114,6 +130,8 @@ const SCROLL_SHADOW_THRESHOLD = 12;
       .menu-toggle{display:flex;width:40px;height:40px;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #14253b24;border-radius:3px;background:transparent;transition:background-color .2s ease}
       .menu-toggle:hover{background:#14253b0d}
       .menu-toggle span{width:17px;height:1.5px;background:var(--navy)}
+      .site-header.is-admin-page .menu-toggle{border-color:rgba(190,207,227,.3)}
+      .site-header.is-admin-page .menu-toggle span{background:#e8eef5}
 
       .header-nav{
         position:absolute;top:100%;left:0;right:0; /* top:100% en vez de un px fijo: ya no depende de que coincida con la altura exacta del header */
@@ -126,6 +144,7 @@ const SCROLL_SHADOW_THRESHOLD = 12;
         transition:max-height .35s ease,opacity .25s ease,transform .3s ease;
       }
       .header-nav.is-open{max-height:480px;opacity:1;transform:translateY(0);pointer-events:auto}
+      .site-header.is-admin-page .header-nav{background:#0b192a;border-bottom-color:rgba(190,207,227,.16)}
       .header-nav>a:not(.button)::after{display:none} /* el subrayado no aplica en el menú apilado */
       .header-nav>a:not(.button){padding:14px 2px;border-bottom:1px solid #14253b12}
       .header-nav .login-link{width:100%;margin-top:14px;justify-content:center}
@@ -144,12 +163,21 @@ export class SiteHeaderComponent implements OnDestroy {
   readonly images = IMAGES;
   readonly menuOpen = signal(false);
   readonly scrolled = signal(false);
+  private readonly router = inject(Router);
 
   private lastScrollY = 0;
   private scrollFrameId: number | null = null;
 
   toggleMenu(): void {
     this.menuOpen.update(open => !open);
+  }
+
+  isLoginPage(): boolean { return this.currentPath() === '/login'; }
+  isRegisterPage(): boolean { return this.currentPath() === '/registro'; }
+  isAdminPage(): boolean { return this.currentPath() === '/admin/login'; }
+
+  private currentPath(): string {
+    return this.router.url.split(/[?#]/, 1)[0];
   }
 
   closeMenu(): void {

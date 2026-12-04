@@ -5,20 +5,15 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from './auth.service';
 import { IMAGES } from '../../assets/images/images.constants';
+import { SiteHeaderComponent } from '../shared/site-header.component';
 
 @Component({
   selector: 'app-admin-login',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, SiteHeaderComponent],
   template: `
     <main class="admin-shell">
-      <header class="topbar">
-        <a class="brand" href="/" aria-label="Cuenca MarketLens, inicio">
-          <img class="admin-brand-mark" [src]="images.fotoPerfil" alt="" aria-hidden="true" />
-          <span><strong>Cuenca MarketLens</strong><small>PLATAFORMA TERRITORIAL</small></span>
-        </a>
-        <span class="system-label"><i></i> CONSOLA DE ADMINISTRACIÓN</span>
-      </header>
+      <app-site-header />
 
       <section class="login-layout" aria-labelledby="login-title">
         <div class="context-panel">
@@ -71,7 +66,7 @@ import { IMAGES } from '../../assets/images/images.constants';
   `,
   styles: [`
     :host{display:block;min-height:100dvh;color:#f3f5f8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-    *{box-sizing:border-box}.admin-shell{--navy:#14253B;--navy-deep:#0b192a;--line:rgba(190,207,227,.15);min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative;background:radial-gradient(ellipse at 16% 72%,rgba(31,61,91,.48),transparent 48%),radial-gradient(ellipse at 90% 12%,rgba(31,54,78,.4),transparent 36%),var(--navy)}
+    *{box-sizing:border-box}.admin-shell{--navy:#14253B;--navy-deep:#0b192a;--line:rgba(190,207,227,.15);min-height:100dvh;display:flex;flex-direction:column;overflow:clip;position:relative;background:radial-gradient(ellipse at 16% 72%,rgba(31,61,91,.48),transparent 48%),radial-gradient(ellipse at 90% 12%,rgba(31,54,78,.4),transparent 36%),var(--navy)}
     .admin-shell:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;background-image:linear-gradient(rgba(177,197,218,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(177,197,218,.08) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
     .topbar,.login-layout,.page-footer{position:relative;z-index:1}.topbar{height:76px;padding:0 clamp(22px,6vw,84px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
     .brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}.admin-brand-mark{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#e7e1d3}.brand strong{display:block;font-size:13px;letter-spacing:.015em}.brand small{display:block;margin-top:3px;color:#8398af;font-size:9px;letter-spacing:.14em}.page-cover{display:block;width:min(100%,360px);height:auto;margin:0 0 30px;border:1px solid rgba(255,255,255,.2);border-radius:3px;background:#faf9f6}.system-label,.eyebrow{font-size:9px;font-weight:650;letter-spacing:.16em;color:#90a5bc}.system-label{display:flex;align-items:center;gap:9px}.system-label i,.access-badge i{width:6px;height:6px;border-radius:50%;background:#72b4a5;box-shadow:0 0 0 3px rgba(114,180,165,.12)}

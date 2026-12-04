@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { passwordStrength, passwordStrengthLabel, passwordsMatchValidator } from '../auth/password-helpers';
 import { IMAGES } from '../../assets/images/images.constants';
+import { SiteHeaderComponent } from '../shared/site-header.component';
 
 type RegistroDraft = {
   username: string;
@@ -30,7 +31,7 @@ class RegistroDraftService {
 @Component({
   selector: 'app-registro',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, SiteHeaderComponent],
   templateUrl: './registro.component.html',
   styleUrl: './registro.component.scss',
 })
