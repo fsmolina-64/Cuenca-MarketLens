@@ -3,6 +3,7 @@ import { SiteFooterComponent } from '../shared/site-footer.component';
 import { SiteHeaderComponent } from '../shared/site-header.component';
 
 type MemberId = 'felipe' | 'jonnathan';
+type SocialQrId = 'tiktok' | 'instagram' | 'facebook';
 
 @Component({
   selector: 'app-contacto',
@@ -34,7 +35,12 @@ export class ContactoComponent implements AfterViewInit, OnDestroy {
   ] as const;
 
   readonly photoVisible = signal<Record<MemberId, boolean>>({ felipe: true, jonnathan: true });
-  readonly qrVisible = signal(true);
+  readonly qrChannels = [
+    { id: 'tiktok', name: 'TikTok', image: '/assets/images/TT.png' },
+    { id: 'instagram', name: 'Instagram', image: '/assets/images/IG.jpeg' },
+    { id: 'facebook', name: 'Facebook', image: '/assets/images/FB.jpeg' },
+  ] as const;
+  readonly qrAvailable = signal<Record<SocialQrId, boolean>>({ tiktok: true, instagram: true, facebook: true });
   private observer?: IntersectionObserver;
 
 
@@ -55,5 +61,9 @@ export class ContactoComponent implements AfterViewInit, OnDestroy {
 
   hidePhoto(id: MemberId): void {
     this.photoVisible.update((state) => ({ ...state, [id]: false }));
+  }
+
+  hideQr(id: SocialQrId): void {
+    this.qrAvailable.update((state) => ({ ...state, [id]: false }));
   }
 }

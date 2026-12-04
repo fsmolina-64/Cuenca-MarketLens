@@ -1,0 +1,58 @@
+<app-site-header />
+
+<main class="scope-page">
+  <section class="scope-intro" aria-labelledby="scope-title">
+    <div class="scope-wrap">
+      <p class="eyebrow"><span></span> Cobertura territorial y proyección</p>
+      <h1 id="scope-title">Alcance del proyecto</h1>
+      <p>Conoce dónde opera actualmente el geoportal con datos validados en campo y hacia qué sectores de Cuenca proyecta su crecimiento.</p>
+    </div>
+  </section>
+
+  <section class="coverage-section scope-wrap" aria-labelledby="coverage-title">
+    <figure class="coverage-figure scope-reveal">
+      <img src="/assets/images/AREA.jpeg" alt="Área de estudio: Urbanización El Cebollar">
+      <figcaption>Área de estudio: Urbanización El Cebollar y su entorno inmediato</figcaption>
+    </figure>
+    <div class="coverage-copy scope-reveal">
+      <span class="status-badge"><i></i> Cobertura verificada en campo</span>
+      <h2 id="coverage-title">Área de cobertura actual</h2>
+      <p>El geoportal funciona hoy exclusivamente dentro del polígono delimitado en la Urbanización El Cebollar y su entorno inmediato. La información comercial, demográfica y espacial disponible en esta zona cuenta con levantamiento propio en campo y validación directa, complementados con datos de OpenStreetMap.</p>
+      <p>Fuera de este límite territorial, el sistema no dispone todavía de datos confiables ni verificados para el análisis del mercado.</p>
+    </div>
+  </section>
+
+  <section class="download-section scope-wrap scope-reveal" aria-labelledby="download-title">
+    <div class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg></div>
+    <div class="download-copy">
+      <h2 id="download-title">Descarga los datos geográficos</h2>
+      <p>Descarga el polígono del área de estudio en formato GeoJSON.</p>
+      <small>Formato estándar GeoJSON (WGS84), compatible con QGIS, Google Earth y herramientas GIS.</small>
+    </div>
+    <a class="download-button" download href="/assets/data/area-estudio-el-cebollar.geojson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>Descargar GeoJSON</a>
+  </section>
+
+  <section class="phases-section" aria-labelledby="phases-title">
+    <div class="scope-wrap">
+      <div class="phases-heading scope-reveal">
+        <p class="eyebrow">Proyección territorial</p>
+        <h2 id="phases-title">Planes a futuro — expansión progresiva</h2>
+        <p>Crecimiento territorial escalonado sujeto a levantamiento y validación en campo.</p>
+      </div>
+      <div class="phase-list">
+        @for (phase of phases; track phase.number) {
+          <article class="phase-card scope-reveal" [class.is-available]="phase.available">
+            <div class="phase-topline">
+              <span class="phase-number">{{ phase.number }}</span>
+              <span class="phase-badge" [class.available-badge]="phase.available">{{ phase.status }}</span>
+            </div>
+            <h3>{{ phase.name }}</h3>
+            <p>{{ phase.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-site-footer />

@@ -6,3 +6,15 @@
 @media(max-width:900px){.contact-wrap{width:calc(100% - 48px)}.intro-section{padding-top:56px}.member-card{grid-template-columns:minmax(92px,30%) minmax(0,1fr);gap:13px;padding:13px}.member-details h2{font-size:15px}.contact-data{padding:9px 8px}.contact-data a{font-size:8px}.social-section{margin-top:32px;padding:22px}}
 @media(max-width:767px){.contact-wrap{width:calc(100% - 36px)}.intro-section{padding-top:42px;padding-bottom:25px}.intro-layout{grid-template-columns:1fr;gap:13px}.intro-layout h1{font-size:clamp(32px,9vw,42px)}.intro-layout h1 br{display:none}.intro-copy{font-size:12px;margin-top:11px}.tech-note{align-items:flex-start;text-align:left;padding:0}.team-section{grid-template-columns:1fr;gap:12px;padding-top:7px}.member-card{grid-template-columns:1fr;gap:0;padding:12px}.member-photo,.member-photo>img,.photo-placeholder{height:auto;min-height:0;aspect-ratio:1.75/1}.member-photo>img{height:100%}.member-details{padding:13px 3px 3px}.member-label{margin-bottom:5px}.member-details h2{font-size:16px}.member-role{margin:5px 0 11px;font-size:10px}.contact-data{gap:8px;padding:10px}.contact-data a{font-size:10px}.social-section{margin-bottom:32px;grid-template-columns:1fr;gap:18px;margin-top:24px;padding:19px}.social-copy h2{font-size:19px}.social-copy>p:not(.eyebrow){font-size:10px}.social-links{gap:7px}.social-links a{flex:1 1 130px;justify-content:flex-start}.qr-card{width:100%;min-height:unset;padding:15px}.qr-card>img,.qr-placeholder{width:116px;height:116px}}
 @media(prefers-reduced-motion:reduce){.contact-reveal{opacity:1;transform:none;transition:none}.member-card{transition:none}}
+.social-section{grid-template-columns:minmax(0,1fr) minmax(0,390px)}
+.qr-grid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:9px}
+.qr-card{width:auto;min-width:0;min-height:unset;justify-self:stretch;gap:6px;padding:10px 7px}
+.qr-card>img,.qr-placeholder{width:100%;max-width:94px;aspect-ratio:1;height:auto}
+.qr-card>img{object-fit:contain}
+.qr-card>strong{color:var(--navy);font-size:10px;line-height:1.2;text-align:center}
+.qr-card>p{font-size:8px;line-height:1.35}
+.qr-placeholder{padding:5px;text-align:center}
+.qr-placeholder span{font-size:8px;line-height:1.3}
+@media(max-width:900px){.social-section{grid-template-columns:1fr}.qr-grid{max-width:400px;justify-self:center}}
+@media(max-width:767px){.qr-grid{max-width:none;gap:7px}.qr-card{padding:9px 4px}.qr-card>img,.qr-placeholder{max-width:88px}.qr-card>strong{font-size:9px}.qr-card>p{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.qr-card{transition:none}}

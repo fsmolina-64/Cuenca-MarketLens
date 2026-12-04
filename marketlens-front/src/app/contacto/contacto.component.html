@@ -55,13 +55,18 @@
         </a>
       </div>
     </div>
-    <div class="qr-card">
-      @if (qrVisible()) {
-        <img src="/assets/equipo/qr-redes.png" alt="Código QR de los canales de Cuenca MarketLens" (error)="qrVisible.set(false)">
-      } @else {
-        <div class="qr-placeholder" role="img" aria-label="Espacio reservado para el código QR de redes"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 4h15v15H4zM8 8v7h7V8zM29 4h15v15H29zM33 8v7h7V8zM4 29h15v15H4zM8 33v7h7v-7zM25 25h7v7h-7zM36 25h8v8h-8zM25 36h7v8h-7zM36 38h8v6h-8z"></path></svg><span>QR próximamente</span></div>
+<div class="qr-grid" aria-label="Códigos QR de redes sociales">
+      @for (channel of qrChannels; track channel.id) {
+        <article class="qr-card">
+          @if (qrAvailable()[channel.id]) {
+            <img [src]="channel.image" [alt]="'Código QR de ' + channel.name" (error)="hideQr(channel.id)">
+          } @else {
+            <div class="qr-placeholder" role="img" [attr.aria-label]="'Código QR de ' + channel.name + ' no disponible'"><span>QR no disponible</span></div>
+          }
+          <strong>{{ channel.name }}</strong>
+          <p>Escanea para seguirnos</p>
+        </article>
       }
-      <p>Escanea para seguirnos</p>
     </div>
   </section>
 

@@ -7,6 +7,7 @@ import { SolicitarRecuperacionComponent } from './auth/solicitar-recuperacion.co
 import { RestablecerContrasenaComponent } from './auth/restablecer-contrasena.component';
 import { ContactoComponent } from './contacto/contacto.component';
 import { TerminosComponent } from './terminos/terminos.component';
+import { AlcanceComponent } from './alcance/alcance.component';
 
 export const routes: Routes = [
   { path: 'admin/login', component: AdminLoginComponent },
@@ -16,6 +17,7 @@ export const routes: Routes = [
   { path: 'restablecer-clave', component: RestablecerContrasenaComponent },
   { path: 'contacto', component: ContactoComponent },
   { path: 'terminos', component: TerminosComponent },
+  { path: 'alcance', component: AlcanceComponent },
   { path: '', component: Landing, pathMatch: 'full' },
   { path: '**', redirectTo: '' },
 ];
