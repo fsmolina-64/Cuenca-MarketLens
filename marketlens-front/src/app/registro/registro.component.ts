@@ -1,10 +1,31 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, Injectable, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { passwordStrength, passwordStrengthLabel, passwordsMatchValidator } from '../auth/password-helpers';
 import { IMAGES } from '../../assets/images/images.constants';
+
+type RegistroDraft = {
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  terms: boolean;
+};
+
+@Injectable({ providedIn: 'root' })
+class RegistroDraftService {
+  private draft?: RegistroDraft;
+
+  save(draft: RegistroDraft): void { this.draft = draft; }
+  take(): RegistroDraft | undefined {
+    const draft = this.draft;
+    this.draft = undefined;
+    return draft;
+  }
+  clear(): void { this.draft = undefined; }
+}
 
 @Component({
   selector: 'app-registro',
@@ -13,11 +34,12 @@ import { IMAGES } from '../../assets/images/images.constants';
   templateUrl: './registro.component.html',
   styleUrl: './registro.component.scss',
 })
-export class RegistroComponent {
+export class RegistroComponent implements OnInit {
   readonly images = IMAGES;
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly draftService = inject(RegistroDraftService);
   readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30), Validators.pattern(/^[a-zA-Z0-9_]+$/)]],
     email: ['', [Validators.required, Validators.email]],
@@ -29,6 +51,15 @@ export class RegistroComponent {
   errorMessage = '';
   successMessage = '';
   showPassword = false;
+
+  ngOnInit(): void {
+    const draft = this.draftService.take();
+    if (draft) this.form.setValue(draft);
+  }
+
+  preserveDraft(): void {
+    this.draftService.save(this.form.getRawValue());
+  }
 
   get passwordStrength(): number {
     return passwordStrength(this.form.controls.password.value);
@@ -46,6 +77,7 @@ export class RegistroComponent {
     this.form.markAllAsTouched();
     this.errorMessage = '';
     if (this.form.invalid || !this.passwordsMatch || this.submitting) return;
+    this.draftService.clear();
     const { username, email, password } = this.form.getRawValue();
     this.submitting = true;
     this.auth.registro({ username, email, password }).subscribe({

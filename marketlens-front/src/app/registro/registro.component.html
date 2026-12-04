@@ -39,7 +39,7 @@
         <div class="input-wrap"><span aria-hidden="true">✓</span><input id="confirmPassword" [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" placeholder="Repite tu contraseña" /></div>
         @if (form.controls.confirmPassword.touched && !passwordsMatch) { <small class="field-error">Las contraseñas no coinciden.</small> }
 
-        <label class="terms"><input type="checkbox" formControlName="terms" /><span>Acepto los <a href="/terminos" target="_blank" rel="noopener">términos de servicio</a> y la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+        <label class="terms"><input type="checkbox" formControlName="terms" /><span>Acepto los <a routerLink="/terminos" (click)="preserveDraft()">términos de servicio</a> y la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
         @if (form.controls.terms.touched && form.controls.terms.invalid) { <small class="field-error terms-error">Debes aceptar los términos para continuar.</small> }
 
         <button class="submit" type="submit" [disabled]="submitting">{{ submitting ? 'Creando cuenta…' : 'Crear cuenta' }} <span aria-hidden="true">→</span></button>

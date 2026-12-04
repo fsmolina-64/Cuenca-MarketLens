@@ -20,7 +20,7 @@ export class ContactoComponent implements AfterViewInit, OnDestroy {
       phone: '0984706063',
       phoneLink: '+593984706063',
       role: 'Desarrollo del geoportal',
-      image: '/assets/equipo/felipe-molina.jpg',
+      image: 'assets/images/fm.jpeg',
     },
     {
       id: 'jonnathan',
@@ -29,7 +29,7 @@ export class ContactoComponent implements AfterViewInit, OnDestroy {
       phone: '0939871505',
       phoneLink: '+593939871505',
       role: 'Metodología y artículo IEEE',
-      image: '/assets/equipo/jonnathan-villa.jpg',
+      image: 'assets/images/jv.jpeg',
     },
   ] as const;
 
@@ -37,28 +37,7 @@ export class ContactoComponent implements AfterViewInit, OnDestroy {
   readonly qrVisible = signal(true);
   private observer?: IntersectionObserver;
 
-  readonly faqs = [
-    {
-      question: '¿Qué es Cuenca MarketLens?',
-      answer: 'Es un geoportal de investigación que identifica brechas de oferta comercial según el perfil demográfico de un punto y su entorno.',
-    },
-    {
-      question: '¿En qué zonas funciona actualmente?',
-      answer: 'El estudio se limita a la Urbanización El Cebollar y su entorno inmediato en Cuenca. Actualmente no cubre toda la ciudad.',
-    },
-    {
-      question: '¿El geoportal tiene costo?',
-      answer: 'No. Es un proyecto académico y no ofrece planes de pago ni un modelo comercial de suscripción.',
-    },
-    {
-      question: '¿Cómo registro mi negocio en el geoportal?',
-      answer: 'El registro público de negocios está en desarrollo. Por ahora, la creación de registros está restringida a administradores.',
-    },
-    {
-      question: '¿Cómo contacto al equipo?',
-      answer: 'Puedes escribir o llamar a los integrantes del equipo usando los datos de contacto de esta página.',
-    },
-  ];
+
 
   ngAfterViewInit(): void {
     if (typeof IntersectionObserver === 'undefined') return;
