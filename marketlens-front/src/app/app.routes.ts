@@ -28,7 +28,7 @@ export const routes: Routes = [
       { path: '**', redirectTo: 'negocios' },
     ],
   },
-  { path: '403', loadComponent: () => import('./shared/forbidden.component').then((module) => module.ForbiddenComponent) },
+  { path: '403', loadComponent: () => import('./shared/forbidden.component').then((module) => module.ForbiddenComponent), data: { status: 403 } },
   { path: 'login', component: LoginComponent },
   { path: 'registro', component: RegistroComponent },
   { path: 'recuperar-clave', component: SolicitarRecuperacionComponent },
@@ -37,5 +37,5 @@ export const routes: Routes = [
   { path: 'terminos', component: TerminosComponent },
   { path: 'alcance', component: AlcanceComponent },
   { path: '', component: Landing, pathMatch: 'full' },
-  { path: '**', redirectTo: '' },
+  { path: '**', loadComponent: () => import('./shared/forbidden.component').then((module) => module.ForbiddenComponent), data: { status: 404 } },
 ];
