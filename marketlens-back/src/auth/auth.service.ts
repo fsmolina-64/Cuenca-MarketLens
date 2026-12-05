@@ -4,17 +4,20 @@ import {
   UnauthorizedException,
   ForbiddenException,
   BadRequestException,
+  NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-import { Rol, Usuario, PasswordResetToken } from '@prisma/client';
+import { Prisma, Rol, Usuario, PasswordResetToken } from '@prisma/client';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { UpdateMeDto } from './dto/update-me.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -108,6 +111,103 @@ export class AuthService {
       throw new UnauthorizedException('Credenciales inválidas');
     }
     return this.generarRespuestaAuth(usuario);
+  }
+
+  async getMe(id: string) {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        rol: true,
+        activo: true,
+        fotoPerfil: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (!usuario) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    return usuario;
+  }
+
+  async updateMe(id: string, dto: UpdateMeDto) {
+    const data: Prisma.UsuarioUpdateInput = {};
+    if (dto.username !== undefined) data.username = dto.username;
+    if (dto.email !== undefined) data.email = dto.email;
+    if (dto.fotoPerfil !== undefined) data.fotoPerfil = dto.fotoPerfil;
+
+    if (Object.keys(data).length === 0) {
+      throw new BadRequestException('Debes enviar al menos un campo para actualizar');
+    }
+
+    const conflicts = await this.prisma.usuario.findFirst({
+      where: {
+        id: { not: id },
+        OR: [
+          ...(dto.email !== undefined ? [{ email: dto.email }] : []),
+          ...(dto.username !== undefined ? [{ username: dto.username }] : []),
+        ],
+      },
+      select: { email: true, username: true },
+    });
+
+    if (conflicts?.email === dto.email) {
+      throw new ConflictException('El correo ya está registrado');
+    }
+    if (conflicts?.username === dto.username) {
+      throw new ConflictException('El nombre de usuario ya está en uso');
+    }
+
+    try {
+      return await this.prisma.usuario.update({
+        where: { id },
+        data,
+        select: {
+          id: true,
+          email: true,
+          username: true,
+          rol: true,
+          activo: true,
+          fotoPerfil: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('El correo o nombre de usuario ya está en uso');
+      }
+      throw error;
+    }
+  }
+
+  async changePassword(id: string, dto: ChangePasswordDto): Promise<{ mensaje: string }> {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id },
+      select: { passwordHash: true },
+    });
+    if (!usuario) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    const currentPasswordMatches = await bcrypt.compare(dto.currentPassword, usuario.passwordHash);
+    if (!currentPasswordMatches) {
+      throw new UnauthorizedException('La contraseña actual es incorrecta');
+    }
+
+    const saltRounds = Number(this.config.get<string>('BCRYPT_SALT_ROUNDS') ?? '10');
+    const passwordHash = await bcrypt.hash(dto.newPassword, saltRounds);
+    await this.prisma.usuario.update({
+      where: { id },
+      data: { passwordHash },
+    });
+
+    return { mensaje: 'Contraseña actualizada correctamente.' };
   }
 
   async forgotPassword(dto: ForgotPasswordDto): Promise<{ mensaje: string; token?: string }> {

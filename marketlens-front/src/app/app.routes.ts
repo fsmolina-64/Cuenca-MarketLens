@@ -14,6 +14,7 @@ export const routes: Routes = [
   { path: 'historial', loadComponent: () => import('./historial/historial.component').then((module) => module.HistorialComponent) },
   { path: 'directorio', loadComponent: () => import('./directorio/directorio.component').then((module) => module.DirectorioComponent) },
   { path: 'explorar', loadComponent: () => import('./explorar/explorar.component').then((module) => module.ExplorarComponent) },
+  { path: 'perfil', loadComponent: () => import('./perfil/perfil.component').then((module) => module.PerfilComponent) },
   { path: 'admin/login', component: AdminLoginComponent },
   { path: 'login', component: LoginComponent },
   { path: 'registro', component: RegistroComponent },

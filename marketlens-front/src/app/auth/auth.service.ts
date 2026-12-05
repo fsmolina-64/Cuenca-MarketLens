@@ -17,6 +17,28 @@ export interface RegistroDatos { username: string; email: string; password: stri
 export interface RegistroRespuesta { id: string; email: string; username: string; rol: 'USUARIO'; }
 export interface ResetPasswordResponse { mensaje: string; }
 
+export interface UsuarioPerfil {
+  id: string;
+  email: string;
+  username: string;
+  rol: string;
+  activo: boolean;
+  fotoPerfil: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ActualizarPerfil {
+  username?: string;
+  email?: string;
+  fotoPerfil?: string | null;
+}
+
+export interface CambiarContrasena {
+  currentPassword: string;
+  newPassword: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -48,5 +70,17 @@ export class AuthService {
 
   restablecerContrasena(token: string, nuevaPassword: string): Observable<ResetPasswordResponse> {
     return this.http.post<ResetPasswordResponse>(`${environment.apiUrl}/auth/reset-password`, { token, newPassword: nuevaPassword });
+  }
+
+  obtenerPerfil(): Observable<UsuarioPerfil> {
+    return this.http.get<UsuarioPerfil>(`${environment.apiUrl}/auth/me`);
+  }
+
+  actualizarPerfil(datos: ActualizarPerfil): Observable<UsuarioPerfil> {
+    return this.http.patch<UsuarioPerfil>(`${environment.apiUrl}/auth/me`, datos);
+  }
+
+  cambiarContrasena(datos: CambiarContrasena): Observable<ResetPasswordResponse> {
+    return this.http.patch<ResetPasswordResponse>(`${environment.apiUrl}/auth/me/password`, datos);
   }
 }
