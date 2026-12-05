@@ -1,0 +1,147 @@
+<main class="explore-shell">
+  <app-geoportal-header />
+
+  <div class="explore-layout">
+    <section class="map-region" aria-label="Mapa del área de estudio">
+      <div #mapElement class="map-canvas" role="application" aria-label="Mapa interactivo de El Cebollar"></div>
+      <div class="map-top-controls">
+        <div class="map-heading">
+          <span class="status-dot"></span>
+          <div>
+            <strong>Cartografía analítica</strong>
+            <span>El Cebollar · Cuenca, Ecuador</span>
+          </div>
+        </div>
+        <button class="layer-toggle" type="button" (click)="toggleBaseLayer()">
+          {{ capaBase() === 'calle' ? 'Ver satélite' : 'Ver calles' }}
+        </button>
+      </div>
+      @if (mapError()) {
+        <p class="map-error" role="alert">{{ mapError() }}</p>
+      }
+      <p class="map-hint">Selecciona un punto del mapa para consultar su entorno.</p>
+    </section>
+
+    <aside class="results-panel" [class.has-results]="hasResults()" aria-label="Resultados del análisis">
+      <section class="location-summary">
+        <div>
+          <span class="eyebrow">Punto seleccionado</span>
+          @if (consulta(); as result) {
+            <h1>Lat {{ result.lat | number:'1.4-6' }} · Lng {{ result.lng | number:'1.4-6' }}</h1>
+          } @else {
+            <h1>Selecciona un punto en el mapa</h1>
+          }
+        </div>
+        <div class="radius-picker" role="group" aria-label="Radio de análisis">
+          <span>Radio de análisis</span>
+          <div>
+            @for (radio of radioOptions; track radio) {
+              <button
+                type="button"
+                [class.active]="activeRadio() === radio"
+                [attr.aria-pressed]="activeRadio() === radio"
+                (click)="selectRadio(radio)"
+              >{{ radio }} m</button>
+            }
+          </div>
+        </div>
+      </section>
+
+      @if (requestError()) {
+        <p class="request-error" role="alert">{{ requestError() }}</p>
+      }
+      @if (loading()) {
+        <p class="loading-message" role="status">Consultando datos del entorno…</p>
+      }
+
+      @if (consulta(); as result) {
+        <section class="data-card demographic-card" aria-labelledby="demographic-title">
+          <div class="section-title">
+            <div>
+              <span class="section-index">01</span>
+              <h2 id="demographic-title">Perfil demográfico</h2>
+            </div>
+            <span class="source-tag">Censo INEC 2022</span>
+          </div>
+          <div class="population-block">
+            <span>Población estimada</span>
+            <strong>{{ formatPopulation(result.resultado.perfilDemografico.poblacionEstimada) }}</strong>
+            <p>Estimación por interpolación de área, no un conteo exacto.</p>
+          </div>
+          <div class="reliability-grid">
+            <div><span>Sectores con dato</span><strong>{{ result.resultado.perfilDemografico.sectoresConDato }}</strong></div>
+            <div><span>Sectores sin dato</span><strong>{{ result.resultado.perfilDemografico.sectoresSinDato }}</strong></div>
+            <div><span>Cobertura del área</span><strong>{{ formatCoverage(result.resultado.perfilDemografico.coberturaFraccion) }}</strong></div>
+          </div>
+          <details class="technical-details">
+            <summary>Detalle técnico de sectores usados ({{ result.resultado.perfilDemografico.sectoresUsados.length }})</summary>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Código INEC</th><th>Población base</th><th>Fracción</th><th>Estimación</th></tr></thead>
+                <tbody>
+                  @for (sector of result.resultado.perfilDemografico.sectoresUsados; track sector.id) {
+                    <tr>
+                      <td>{{ sector.codigoInec ?? 'Sin código' }}</td>
+                      <td>{{ sector.poblacionTotal === null ? 'Sin dato' : formatPopulation(sector.poblacionTotal) }}</td>
+                      <td>{{ formatCoverage(sector.fraccionDentroDelRadio) }}</td>
+                      <td>{{ sector.poblacionEstimada === null ? 'Sin dato' : formatPopulation(sector.poblacionEstimada) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <section class="data-card gaps-card" aria-labelledby="gaps-title">
+          <div class="section-title">
+            <div>
+              <span class="section-index">02</span>
+              <h2 id="gaps-title">Categorías con mayor brecha de oferta</h2>
+            </div>
+          </div>
+          @if (result.resultado.brechas.length) {
+            <div class="gap-list">
+              @for (brecha of result.resultado.brechas; track brecha.categoriaId) {
+                <article class="gap-item">
+                  <div class="gap-heading">
+                    <h3>{{ brecha.nombre }}</h3>
+                    @if (brecha.grupo) { <span>{{ brecha.grupo }}</span> }
+                  </div>
+                  <p>Negocio existente más cercano a {{ formatDistance(brecha.distanciaMasCercanaMetros) }} m</p>
+                  @if (brecha.tieneSimilarCerca) {
+                    <p class="similar-note">Hay oferta similar dentro del radio.</p>
+                  }
+                  <div class="gap-track" aria-hidden="true">
+                    <span [style.width.%]="brechaWidth(brecha.score, result.resultado.brechas)"></span>
+                  </div>
+                </article>
+              }
+            </div>
+          } @else {
+            <p class="empty-state">No se detectaron categorías con frecuencia suficiente para comparar en este radio.</p>
+          }
+        </section>
+
+        <section class="data-card business-card" aria-labelledby="business-title">
+          <div class="section-title">
+            <div>
+              <span class="section-index">03</span>
+              <h2 id="business-title">Negocios cercanos</h2>
+            </div>
+            <span class="count-tag">{{ visibleBusinessCount(result) }}</span>
+          </div>
+          <p class="data-source-note">Censo INEC 2022 + levantamiento propio</p>
+        </section>
+      } @else if (!loading()) {
+        <div class="panel-intro">
+          <span class="intro-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+          </span>
+          <h2>Análisis territorial</h2>
+          <p>Selecciona una ubicación dentro del área de estudio para consultar el perfil demográfico y la oferta de servicios.</p>
+        </div>
+      }
+    </aside>
+  </div>
+</main>
