@@ -1,6 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { ConsultaPunto } from '../explorar/consulta-punto.service';
+import { BusinessDetailModalComponent } from '../shared/business-detail-modal.component';
 import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
 import {
   CategoriaNegocio,
@@ -21,12 +24,13 @@ const LIMITE_POR_PAGINA = 12;
 @Component({
   selector: 'app-directorio',
   standalone: true,
-  imports: [GeoportalHeaderComponent],
+  imports: [GeoportalHeaderComponent, BusinessDetailModalComponent],
   templateUrl: './directorio.component.html',
   styleUrl: './directorio.component.scss',
 })
 export class DirectorioComponent implements OnInit, OnDestroy {
   private readonly directorioService = inject(DirectorioService);
+  private readonly router = inject(Router);
   private readonly subscriptions = new Subscription();
   private businessRequest?: Subscription;
 
@@ -44,6 +48,7 @@ export class DirectorioComponent implements OnInit, OnDestroy {
   readonly hasLoadedBusinesses = signal(false);
   readonly errorMessage = signal('');
   readonly categoryError = signal('');
+  readonly selectedBusinessId = signal<string | null>(null);
   readonly limit = LIMITE_POR_PAGINA;
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.limit)));
   readonly visiblePages = computed(() => {
@@ -124,8 +129,26 @@ export class DirectorioComponent implements OnInit, OnDestroy {
   }
 
   openBusiness(business: Negocio): void {
-    void business;
-    // TODO: abrir modal Detalle de Negocio (Pantalla 6, pendiente de construir)
+    this.selectedBusinessId.set(business.id);
+  }
+
+  closeBusinessDetail(): void {
+    this.selectedBusinessId.set(null);
+  }
+
+  viewBusinessOnMap(business: Negocio): void {
+    this.closeBusinessDetail();
+    void this.router.navigate(['/explorar'], {
+      queryParams: { lat: business.lat, lng: business.lng },
+    });
+  }
+
+  showBusinessAnalysis(consulta: ConsultaPunto): void {
+    this.closeBusinessDetail();
+    void this.router.navigate(['/explorar'], {
+      queryParams: { lat: consulta.lat, lng: consulta.lng },
+      state: { consulta },
+    });
   }
 
   private loadCategories(): void {

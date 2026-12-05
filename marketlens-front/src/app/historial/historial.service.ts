@@ -56,6 +56,13 @@ export class HistorialService {
     return this.http.get<FavoritoNegocio[]>(`${environment.apiUrl}/favoritos`);
   }
 
+  createFavorito(negocioId: string) {
+    return this.http.post<{ id: string; usuarioId: string; negocioId: string; createdAt: string }>(
+      `${environment.apiUrl}/favoritos`,
+      { negocioId },
+    );
+  }
+
   deleteFavorito(negocioId: string) {
     return this.http.delete<{ message: string }>(
       `${environment.apiUrl}/favoritos/${encodeURIComponent(negocioId)}`,

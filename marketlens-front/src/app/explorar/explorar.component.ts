@@ -7,11 +7,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, Location } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription, take } from 'rxjs';
 import * as L from 'leaflet';
+import { Negocio } from '../directorio/directorio.service';
+import { BusinessDetailModalComponent } from '../shared/business-detail-modal.component';
 import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
 import {
   ConsultaPunto,
@@ -24,7 +26,7 @@ type CapaBase = 'calle' | 'satelite';
 @Component({
   selector: 'app-explorar',
   standalone: true,
-  imports: [DecimalPipe, GeoportalHeaderComponent],
+  imports: [DecimalPipe, GeoportalHeaderComponent, BusinessDetailModalComponent],
   templateUrl: './explorar.component.html',
   styleUrl: './explorar.component.scss',
 })
@@ -34,6 +36,7 @@ export class ExplorarComponent implements AfterViewInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly consultaService = inject(ConsultaPuntoService);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly subscriptions = new Subscription();
   private map?: L.Map;
   private coverageLayer?: L.GeoJSON;
@@ -53,10 +56,26 @@ export class ExplorarComponent implements AfterViewInit, OnDestroy {
   readonly hasResults = signal(false);
   readonly mapError = signal('');
   readonly requestError = signal('');
+  readonly selectedBusinessId = signal<string | null>(null);
 
   ngAfterViewInit(): void {
     this.initializeMap();
     this.loadCoverage();
+    const navigationState = this.location.getState() as { consulta?: ConsultaPunto } | null;
+    const stateConsulta = navigationState?.consulta;
+    const routePoint = this.route.snapshot.queryParamMap;
+    const routeLat = Number(routePoint.get('lat'));
+    const routeLng = Number(routePoint.get('lng'));
+    if (
+      stateConsulta
+      && routePoint.has('lat')
+      && routePoint.has('lng')
+      && stateConsulta.lat === routeLat
+      && stateConsulta.lng === routeLng
+    ) {
+      this.showConsulta(stateConsulta);
+      return;
+    }
     this.subscriptions.add(
       this.route.queryParamMap.pipe(take(1)).subscribe((params) => {
         const lat = Number(params.get('lat'));
@@ -79,6 +98,36 @@ export class ExplorarComponent implements AfterViewInit, OnDestroy {
     if (this.selectedPoint) {
       this.requestAtPoint(this.selectedPoint);
     }
+  }
+
+  closeBusinessDetail(): void {
+    this.selectedBusinessId.set(null);
+  }
+
+  centerBusinessOnMap(business: Negocio): void {
+    this.map?.setView([business.lat, business.lng], 18);
+  }
+
+  showConsulta(consulta: ConsultaPunto): void {
+    this.requestSubscription?.unsubscribe();
+    const point = L.latLng(consulta.lat, consulta.lng);
+    this.selectedPoint = point;
+    this.activeRadio.set(consulta.resultado.perfilDemografico.radioMetros);
+    this.selectedMarker?.remove();
+    this.selectedMarker = L.circleMarker(point, {
+      radius: 7,
+      color: '#FAF9F6',
+      weight: 3,
+      fillColor: '#14253B',
+      fillOpacity: 1,
+    }).addTo(this.map!);
+    this.selectedMarker.bindTooltip(`${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}`);
+    this.consulta.set(consulta);
+    this.hasResults.set(true);
+    this.loading.set(false);
+    this.requestError.set('');
+    this.drawResults(consulta);
+    this.map?.setView(point, 17);
   }
 
   toggleBaseLayer(): void {
@@ -157,6 +206,7 @@ export class ExplorarComponent implements AfterViewInit, OnDestroy {
             },
           }).addTo(this.map);
           this.map.fitBounds(this.coverageLayer.getBounds(), { padding: [24, 24] });
+          if (this.selectedPoint) this.map.setView(this.selectedPoint, 17);
         },
         error: () => {
           this.mapError.set('No se pudo cargar el polígono del área de estudio.');
@@ -243,6 +293,7 @@ export class ExplorarComponent implements AfterViewInit, OnDestroy {
     if (negocio.direccion) this.appendPopupLine(popup, negocio.direccion);
     this.appendPopupLine(popup, `Aproximadamente ${this.formatDistance(this.haversine(point, L.latLng(negocio.lat, negocio.lng)))} m`);
     marker.bindPopup(popup);
+    marker.on('click', () => this.selectedBusinessId.set(negocio.id));
     marker.addTo(this.businessLayer);
   }
 

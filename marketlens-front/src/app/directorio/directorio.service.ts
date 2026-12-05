@@ -66,4 +66,8 @@ export class DirectorioService {
     }
     return this.http.get<NegociosPage>(`${environment.apiUrl}/negocios`, { params });
   }
+
+  getNegocio(id: string): Observable<Negocio> {
+    return this.http.get<Negocio>(`${environment.apiUrl}/negocios/${encodeURIComponent(id)}`);
+  }
 }

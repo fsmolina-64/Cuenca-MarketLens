@@ -129,4 +129,13 @@
       }
     </section>
   </main>
+
+  @if (selectedBusinessId(); as businessId) {
+    <app-business-detail-modal
+      [businessId]="businessId"
+      (closed)="closeBusinessDetail()"
+      (viewOnMap)="viewBusinessOnMap($event)"
+      (analyzed)="showBusinessAnalysis($event)"
+    />
+  }
 </div>

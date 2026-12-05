@@ -13,7 +13,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
 import * as L from 'leaflet';
+import { Negocio } from '../directorio/directorio.service';
 import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
+import { BusinessDetailModalComponent } from '../shared/business-detail-modal.component';
 import { ConsultaPunto } from '../explorar/consulta-punto.service';
 import { FavoritoNegocio, HistorialService } from './historial.service';
 
@@ -24,7 +26,7 @@ const HISTORIAL_LIMIT = 10;
 @Component({
   selector: 'app-historial',
   standalone: true,
-  imports: [GeoportalHeaderComponent, RouterLink],
+  imports: [GeoportalHeaderComponent, RouterLink, BusinessDetailModalComponent],
   templateUrl: './historial.component.html',
   styleUrl: './historial.component.scss',
 })
@@ -49,6 +51,7 @@ export class HistorialComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly actionError = signal('');
   readonly historyError = signal('');
   readonly favoritesError = signal('');
+  readonly selectedBusinessId = signal<string | null>(null);
   readonly menuConsultaId = signal<string | null>(null);
   readonly updatingFavoriteIds = signal<Set<string>>(new Set());
   readonly deletingConsultaIds = signal<Set<string>>(new Set());
@@ -150,8 +153,26 @@ export class HistorialComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openFavorite(favorite: FavoritoNegocio): void {
-    void favorite;
-    // TODO: abrir modal Detalle de Negocio (Pantalla 6, pendiente de construir)
+    this.selectedBusinessId.set(favorite.negocioId);
+  }
+
+  closeBusinessDetail(): void {
+    this.selectedBusinessId.set(null);
+  }
+
+  viewBusinessOnMap(business: Negocio): void {
+    this.closeBusinessDetail();
+    void this.router.navigate(['/explorar'], {
+      queryParams: { lat: business.lat, lng: business.lng },
+    });
+  }
+
+  showBusinessAnalysis(consulta: ConsultaPunto): void {
+    this.closeBusinessDetail();
+    void this.router.navigate(['/explorar'], {
+      queryParams: { lat: consulta.lat, lng: consulta.lng },
+      state: { consulta },
+    });
   }
 
   reopenAnalysis(consulta: ConsultaPunto): void {
