@@ -10,6 +10,7 @@ import { TerminosComponent } from './terminos/terminos.component';
 import { AlcanceComponent } from './alcance/alcance.component';
 
 export const routes: Routes = [
+  { path: 'comparar', loadComponent: () => import('./comparar/comparar.component').then((module) => module.CompararComponent) },
   { path: 'historial', loadComponent: () => import('./historial/historial.component').then((module) => module.HistorialComponent) },
   { path: 'directorio', loadComponent: () => import('./directorio/directorio.component').then((module) => module.DirectorioComponent) },
   { path: 'explorar', loadComponent: () => import('./explorar/explorar.component').then((module) => module.ExplorarComponent) },
