@@ -8,6 +8,7 @@ import { RestablecerContrasenaComponent } from './auth/restablecer-contrasena.co
 import { ContactoComponent } from './contacto/contacto.component';
 import { TerminosComponent } from './terminos/terminos.component';
 import { AlcanceComponent } from './alcance/alcance.component';
+import { adminRoleGuard } from './auth/admin-role.guard';
 
 export const routes: Routes = [
   { path: 'comparar', loadComponent: () => import('./comparar/comparar.component').then((module) => module.CompararComponent) },
@@ -16,6 +17,18 @@ export const routes: Routes = [
   { path: 'explorar', loadComponent: () => import('./explorar/explorar.component').then((module) => module.ExplorarComponent) },
   { path: 'perfil', loadComponent: () => import('./perfil/perfil.component').then((module) => module.PerfilComponent) },
   { path: 'admin/login', component: AdminLoginComponent },
+  {
+    path: 'admin',
+    loadComponent: () => import('./admin/admin-shell.component').then((module) => module.AdminShellComponent),
+    canActivate: [adminRoleGuard],
+    canActivateChild: [adminRoleGuard],
+    children: [
+      { path: '', redirectTo: 'negocios', pathMatch: 'full' },
+      { path: 'negocios', loadComponent: () => import('./admin/admin-negocios.component').then((module) => module.AdminNegociosComponent) },
+      { path: '**', redirectTo: 'negocios' },
+    ],
+  },
+  { path: '403', loadComponent: () => import('./shared/forbidden.component').then((module) => module.ForbiddenComponent) },
   { path: 'login', component: LoginComponent },
   { path: 'registro', component: RegistroComponent },
   { path: 'recuperar-clave', component: SolicitarRecuperacionComponent },

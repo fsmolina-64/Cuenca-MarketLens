@@ -42,6 +42,17 @@ export interface NegociosQuery {
   lat?: number;
   lng?: number;
   radioMetros?: number;
+  oculto?: boolean;
+}
+
+export interface NegocioWrite {
+  nombre: string;
+  categoriaId: string;
+  lat: number;
+  lng: number;
+  descripcion?: string | null;
+  direccion?: string | null;
+  oculto?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -58,6 +69,7 @@ export class DirectorioService {
       .set('limit', query.limit);
     if (query.categoriaId) params = params.set('categoriaId', query.categoriaId);
     if (query.fuente) params = params.set('fuente', query.fuente);
+    if (query.oculto !== undefined) params = params.set('oculto', query.oculto);
     if (query.lat !== undefined && query.lng !== undefined && query.radioMetros !== undefined) {
       params = params
         .set('lat', query.lat)
@@ -69,5 +81,18 @@ export class DirectorioService {
 
   getNegocio(id: string): Observable<Negocio> {
     return this.http.get<Negocio>(`${environment.apiUrl}/negocios/${encodeURIComponent(id)}`);
+  }
+
+  createNegocio(datos: NegocioWrite): Observable<Negocio> {
+    const { oculto, ...payload } = datos;
+    return this.http.post<Negocio>(`${environment.apiUrl}/negocios`, payload);
+  }
+
+  updateNegocio(id: string, datos: Partial<NegocioWrite>): Observable<Negocio> {
+    return this.http.patch<Negocio>(`${environment.apiUrl}/negocios/${encodeURIComponent(id)}`, datos);
+  }
+
+  deleteNegocio(id: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${environment.apiUrl}/negocios/${encodeURIComponent(id)}`);
   }
 }
