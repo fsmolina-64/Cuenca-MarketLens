@@ -1,11 +1,15 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { IMAGES } from '../../assets/images/images.constants';
+import { BusinessDetailModalComponent } from './business-detail-modal.component';
+import { NotificationPanelComponent } from './notification-panel.component';
+import { NotificacionesService } from './notificaciones.service';
 
 @Component({
   selector: 'app-geoportal-header',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, NotificationPanelComponent, BusinessDetailModalComponent],
   template: `
     <header class="geoportal-header">
       <a class="brand" routerLink="/" aria-label="Cuenca MarketLens, inicio">
@@ -17,15 +21,39 @@ import { IMAGES } from '../../assets/images/images.constants';
       </div>
       <div class="header-actions">
         <span class="role-label">{{ roleLabel() }}</span>
-        <button class="icon-button" type="button" aria-label="Notificaciones">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-        </button>
+        <div class="notification-wrap">
+          <button
+            class="icon-button"
+            type="button"
+            aria-label="Notificaciones"
+            aria-controls="notifications-panel"
+            [attr.aria-expanded]="notificationsOpen()"
+            (click)="toggleNotifications()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+            @if (unreadCount() > 0) {
+              <span class="notification-badge" aria-label="Notificaciones sin leer">{{ unreadCount() > 99 ? '99+' : unreadCount() }}</span>
+            }
+          </button>
+          @if (notificationsOpen()) {
+            <app-notification-panel
+              (closed)="closeNotifications()"
+              (openBusiness)="openBusinessDetail($event)"
+            />
+          }
+        </div>
         <button class="logout-button" type="button" (click)="logout()">Cerrar sesión</button>
       </div>
     </header>
+    @if (selectedBusinessId(); as businessId) {
+      <app-business-detail-modal
+        [businessId]="businessId"
+        (closed)="closeBusinessDetail()"
+      />
+    }
   `,
   styles: [`
-    :host { display: block; position: relative; z-index: 500; }
+    :host { display: block; position: relative; z-index: 1100; }
     * { box-sizing: border-box; }
     .geoportal-header {
       min-height: 68px;
@@ -50,8 +78,10 @@ import { IMAGES } from '../../assets/images/images.constants';
       color: #14253b;
       cursor: pointer;
     }
-    .icon-button { width: 34px; height: 34px; display: grid; place-items: center; }
+    .notification-wrap { position: relative; display: flex; }
+    .icon-button { position: relative; width: 34px; height: 34px; display: grid; place-items: center; }
     .icon-button svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .notification-badge { position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; display: grid; place-items: center; padding: 0 3px; border: 1px solid #faf9f6; border-radius: 9px; background: #b83232; color: #fff; font-size: 8px; font-weight: 700; line-height: 1; }
     .logout-button { min-height: 34px; padding: 0 10px; font-size: 11px; }
     .logout-button:hover, .icon-button:hover { background: #e7e1d3; }
     @media (min-width: 375px) {
@@ -76,14 +106,52 @@ import { IMAGES } from '../../assets/images/images.constants';
     }
   `],
 })
-export class GeoportalHeaderComponent {
+export class GeoportalHeaderComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
+  private readonly notificaciones = inject(NotificacionesService);
   readonly images = IMAGES;
   readonly roleLabel = signal(this.readRole());
+  readonly unreadCount = toSignal(this.notificaciones.noLeidasCount$, { initialValue: 0 });
+  readonly notificationsOpen = signal(false);
+  readonly selectedBusinessId = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.notificaciones.startPolling();
+  }
+
+  ngOnDestroy(): void {
+    this.notificaciones.stopPolling();
+  }
+
+  @HostListener('document:keydown.escape')
+  closeNotificationsOnEscape(): void {
+    if (this.notificationsOpen()) this.closeNotifications();
+  }
+
+  toggleNotifications(): void {
+    this.notificationsOpen.update((open) => !open);
+    if (this.notificationsOpen()) this.notificaciones.refresh();
+  }
+
+  closeNotifications(): void {
+    this.notificationsOpen.set(false);
+  }
+
+  openBusinessDetail(businessId: string): void {
+    this.closeNotifications();
+    this.selectedBusinessId.set(businessId);
+  }
+
+  closeBusinessDetail(): void {
+    this.selectedBusinessId.set(null);
+  }
 
   logout(): void {
     localStorage.removeItem('marketlens_token');
     localStorage.removeItem('marketlens_usuario');
+    this.notificaciones.clear();
+    this.notificationsOpen.set(false);
+    this.selectedBusinessId.set(null);
     void this.router.navigate(['/login']);
   }
 
