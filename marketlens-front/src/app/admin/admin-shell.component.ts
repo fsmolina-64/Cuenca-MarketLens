@@ -23,7 +23,7 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
       @if (menuOpen()) { <button class="sidebar-scrim" type="button" aria-label="Cerrar menú" (click)="menuOpen.set(false)"></button> }
 
       <aside class="sidebar" [class.sidebar-open]="menuOpen()">
-        <a class="brand" routerLink="/admin/negocios" (click)="menuOpen.set(false)">
+        <a class="brand" routerLink="/admin/dashboard" (click)="menuOpen.set(false)">
           <img [src]="images.logoPrincipal" alt="">
           <span><strong>MARKETLENS</strong><small>ADMINISTRACIÓN</small></span>
         </a>
@@ -55,7 +55,7 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
 
       <div class="main-column">
         <header class="topbar">
-          <div class="breadcrumb"><span>Administración</span><i>/</i><strong>Negocios</strong></div>
+          <div class="breadcrumb"><span>Administración</span><i>/</i><strong>{{ currentSection() }}</strong></div>
           <div class="topbar-actions">
             <span class="scope-label">El Cebollar</span>
             <div class="notification-wrap">
@@ -167,6 +167,12 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   readonly menuOpen = signal(false);
   readonly notificationsOpen = signal(false);
   readonly selectedBusinessId = signal<string | null>(null);
+
+  currentSection(): string {
+    if (this.router.url.startsWith('/admin/usuarios')) return 'Usuarios';
+    if (this.router.url.startsWith('/admin/dashboard')) return 'Dashboard General';
+    return 'Negocios';
+  }
 
   ngOnInit(): void {
     this.notifications.startPolling();
