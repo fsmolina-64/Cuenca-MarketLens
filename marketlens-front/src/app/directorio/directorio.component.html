@@ -1,0 +1,139 @@
+<div class="directory-shell">
+  <main class="directory-main">
+    <header class="module-heading">
+      <div>
+        <span class="eyebrow">Módulo de catálogo urbano</span>
+        <h1>Directorio de Negocios y Competencia</h1>
+        <p>Catastro de negocios y servicios registrados en El Cebollar, mediante levantamiento propio y OpenStreetMap.</p>
+      </div>
+    </header>
+
+    <section class="directory-content" aria-label="Catálogo de negocios">
+      <div class="filter-panel">
+        <div class="filter-controls">
+          <label class="source-filter">
+            <span>Fuente</span>
+            <select [value]="selectedSource() ?? ''" (change)="selectSource($event)">
+              <option value="">Todas</option>
+              <option value="LEVANTAMIENTO">Verificado en campo</option>
+              <option value="OSM">OpenStreetMap</option>
+            </select>
+          </label>
+          <button
+            class="proximity-toggle"
+            type="button"
+            role="switch"
+            [attr.aria-checked]="proximityActive()"
+            [class.active]="proximityActive()"
+            [disabled]="locating()"
+            (click)="toggleProximity()"
+          >
+            <span class="switch-track"><span></span></span>
+            <span>{{ locating() ? 'Obteniendo ubicación…' : 'Ordenar por cercanía' }}</span>
+          </button>
+        </div>
+
+        <div class="category-scroll" aria-label="Filtrar por categoría">
+          <button
+            class="category-chip"
+            type="button"
+            [class.selected]="selectedCategoryId() === null"
+            [attr.aria-pressed]="selectedCategoryId() === null"
+            (click)="selectCategory(null)"
+          >Todos</button>
+          @for (category of categories(); track category.id) {
+            <button
+              class="category-chip"
+              type="button"
+              [class.selected]="selectedCategoryId() === category.id"
+              [attr.aria-pressed]="selectedCategoryId() === category.id"
+              (click)="selectCategory(category.id)"
+            >{{ category.nombre }}</button>
+          }
+        </div>
+        @if (loadingCategories()) {
+          <p class="category-loading" role="status">Cargando categorías…</p>
+        }
+        @if (categoryError()) {
+          <p class="inline-error" role="alert">No se pudieron cargar las categorías: {{ categoryError() }}</p>
+        }
+      </div>
+
+      @if (hasLoadedBusinesses()) {
+        <div class="directory-summary" aria-live="polite">
+          <p>Mostrando <strong>{{ businesses().length }}</strong> de <strong>{{ total() }}</strong> negocios registrados</p>
+          @if (proximityActive()) {
+            <span class="proximity-note">Cercanía dentro de 3 km</span>
+          }
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <p class="inline-error request-error" role="alert">{{ errorMessage() }}</p>
+      } @else if (loading()) {
+        <p class="loading-state" role="status">Cargando negocios registrados…</p>
+      } @else if (businesses().length) {
+        <div class="business-grid">
+          @for (business of businesses(); track business.id) {
+            <button class="business-card" type="button" (click)="openBusiness(business)">
+              <span class="business-visual" [class.service]="business.categoria.tipo === 'SERVICIO'">
+                @if (business.categoria.tipo === 'COMERCIO') {
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M8 21h32l-3-11H11L8 21Zm3 0v17h26V21M18 38V27h12v11M8 21c0 3 5 3 5 0 0 3 6 3 6 0 0 3 6 3 6 0 0 3 6 3 6 0 0 3 6 3 6 0" />
+                  </svg>
+                  <span>Comercio</span>
+                } @else {
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M24 7v7m0 20v7M7 24h7m20 0h7M12 12l5 5m14 14 5 5m0-24-5 5m-14 14-5 5" />
+                    <circle cx="24" cy="24" r="10" />
+                    <circle cx="24" cy="24" r="3" />
+                  </svg>
+                  <span>Servicio</span>
+                }
+              </span>
+              <span class="card-content">
+                <span class="business-name">{{ business.nombre }}</span>
+                <span class="category-name">{{ business.categoria.nombre }}</span>
+                <span class="business-address">{{ business.direccion || 'Dirección no registrada' }}</span>
+                <span class="card-meta">
+                  <span class="source-badge" [class.osm]="business.fuente === 'OSM'">
+                    {{ business.fuente === 'OSM' ? 'OpenStreetMap' : 'Verificado en campo' }}
+                  </span>
+                  @if (proximityActive() && userPosition()) {
+                    <span class="distance">{{ getDistanceLabel(business) }}</span>
+                  }
+                </span>
+              </span>
+            </button>
+          }
+        </div>
+
+        <nav class="pagination" aria-label="Paginación del directorio">
+          <button type="button" [disabled]="page() <= 1 || loading()" (click)="goToPage(page() - 1)">Anterior</button>
+          @for (pageNumber of visiblePages(); track pageNumber) {
+            <button
+              type="button"
+              [class.current]="pageNumber === page()"
+              [attr.aria-current]="pageNumber === page() ? 'page' : null"
+              [disabled]="loading()"
+              (click)="goToPage(pageNumber)"
+            >{{ pageNumber }}</button>
+          }
+          <span>de {{ totalPages() }}</span>
+          <button type="button" [disabled]="page() >= totalPages() || loading()" (click)="goToPage(page() + 1)">Siguiente</button>
+        </nav>
+      } @else {
+        <p class="empty-state">No hay negocios registrados que coincidan con los filtros seleccionados.</p>
+      }
+    </section>
+  </main>
+
+  @if (selectedBusinessId(); as businessId) {
+    <app-business-detail-modal
+      [businessId]="businessId"
+      (closed)="closeBusinessDetail()"
+      (viewOnMap)="viewBusinessOnMap($event)"
+      (analyzed)="showBusinessAnalysis($event)"
+    />
+  }
+</div>

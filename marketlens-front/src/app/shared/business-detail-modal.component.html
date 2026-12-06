@@ -1,0 +1,80 @@
+<div class="modal-overlay" (click)="close()">
+  <section
+    class="business-modal"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="business() ? 'business-modal-title' : null"
+    aria-label="Detalle del negocio"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-visual" [class.service]="business()?.categoria?.tipo === 'SERVICIO'">
+      @if (business(); as detail) {
+        @if (detail.categoria.tipo === 'COMERCIO') {
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 21h32l-3-11H11L8 21Zm3 0v17h26V21M18 38V27h12v11M8 21c0 3 5 3 5 0 0 3 6 3 6 0 0 3 6 3 6 0 0 3 6 3 6 0 0 3 6 3 6 0" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 7v7m0 20v7M7 24h7m20 0h7M12 12l5 5m14 14 5 5m0-24-5 5m-14 14-5 5" />
+            <circle cx="24" cy="24" r="10" />
+            <circle cx="24" cy="24" r="3" />
+          </svg>
+        }
+        <span>{{ categoryKind(detail) }}</span>
+      } @else {
+        <span class="visual-placeholder" aria-hidden="true">◎</span>
+      }
+
+      <div class="modal-controls">
+        <button
+          class="icon-control favorite-control"
+          type="button"
+          [class.saved]="isFavorite()"
+          [disabled]="!favoriteReady() || favoriteBusy() || !business()"
+          [attr.aria-pressed]="isFavorite()"
+          [attr.aria-label]="isFavorite() ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+          (click)="toggleFavorite()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg>
+        </button>
+        <button class="icon-control close-control" type="button" aria-label="Cerrar detalle" (click)="close()">×</button>
+      </div>
+    </header>
+
+    <div class="modal-content">
+      @if (favoriteError()) {
+        <p class="inline-error" role="alert">{{ favoriteError() }}</p>
+      }
+      @if (loading()) {
+        <p class="state-message" role="status">Cargando detalle del negocio…</p>
+      } @else if (loadError()) {
+        <p class="inline-error" role="alert">{{ loadError() }}</p>
+      } @else if (business(); as detail) {
+        <div class="badges">
+          <span class="category-badge">{{ detail.categoria.nombre }}</span>
+          <span class="source-badge" [class.osm]="detail.fuente === 'OSM'">{{ sourceLabel(detail.fuente) }}</span>
+        </div>
+        <h1 id="business-modal-title">{{ detail.nombre }}</h1>
+
+        @if (detail.descripcion !== null) {
+          <p class="description">{{ detail.descripcion }}</p>
+        }
+
+        <div class="location-card">
+          <span class="location-mark" aria-hidden="true">⌖</span>
+          <div class="location-copy">
+            <strong>{{ detail.direccion || coordinates(detail) }}</strong>
+            @if (detail.direccion) { <span>{{ coordinates(detail) }}</span> }
+          </div>
+          <button type="button" class="map-button" (click)="viewInMap()">Ver en mapa</button>
+        </div>
+
+        @if (analysisError()) { <p class="inline-error" role="alert">{{ analysisError() }}</p> }
+
+        <button class="analysis-button" type="button" [disabled]="analyzing()" (click)="analyzeInfluence()">
+          @if (analyzing()) { Analizando área… } @else { Analizar área de influencia (500m) }
+        </button>
+      }
+    </div>
+  </section>
+</div>

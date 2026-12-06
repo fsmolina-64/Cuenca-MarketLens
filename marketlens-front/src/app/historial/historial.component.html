@@ -1,0 +1,168 @@
+<div class="history-shell">
+  <main class="history-main">
+    <header class="module-heading">
+      <div>
+        <span class="eyebrow">Actividad de análisis y registros guardados</span>
+        <h1>Historial y Puntos Favoritos</h1>
+        <p>Consulta tus análisis territoriales y administra por separado tus negocios favoritos.</p>
+      </div>
+      <a class="new-analysis" routerLink="/explorar">
+        <span aria-hidden="true">+</span>
+        Nuevo Análisis
+      </a>
+    </header>
+
+    @if (actionError()) {
+      <p class="action-error" role="alert">{{ actionError() }}</p>
+    }
+
+    <div class="tabs" role="tablist" aria-label="Historial y favoritos">
+      <button
+        id="history-tab"
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'historial'"
+        [attr.aria-controls]="'history-panel'"
+        [class.active]="activeTab() === 'historial'"
+        (click)="selectTab('historial')"
+      >
+        Historial de Análisis
+        <span class="tab-count">{{ historyLoaded() ? historyTotal() : '…' }}</span>
+      </button>
+      <button
+        id="favorites-tab"
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'favoritos'"
+        [attr.aria-controls]="'favorites-panel'"
+        [class.active]="activeTab() === 'favoritos'"
+        (click)="selectTab('favoritos')"
+      >
+        Mis Favoritos
+        <span class="tab-count">{{ favoritesLoaded() ? favoritos().length : '…' }}</span>
+      </button>
+    </div>
+
+    @if (activeTab() === 'historial') {
+      <section id="history-panel" class="tab-panel" role="tabpanel" aria-labelledby="history-tab">
+        @if (historyError()) {
+          <p class="inline-error" role="alert">{{ historyError() }}</p>
+        } @else if (historyLoading() && !historyLoaded()) {
+          <p class="loading-state" role="status">Cargando historial…</p>
+        } @else if (consultas().length) {
+          <div class="history-list">
+            @for (consulta of consultas(); track consulta.id) {
+              <article class="history-card">
+                <div class="mini-map" #miniMap [attr.data-consulta-id]="consulta.id" aria-label="Mapa estático del punto analizado"></div>
+                <div class="history-details">
+                  <div class="history-card-heading">
+                    <div>
+                      <span class="coordinates">{{ coordinates(consulta) }}</span>
+                      <time>{{ formatDate(consulta.fecha) }}</time>
+                    </div>
+                    <div class="card-actions">
+                      <button
+                        class="star-button"
+                        type="button"
+                        [class.saved]="consulta.esFavorito"
+                        [attr.aria-pressed]="consulta.esFavorito"
+                        [attr.aria-label]="consulta.esFavorito ? 'Quitar análisis de favoritos' : 'Guardar análisis en favoritos'"
+                        [disabled]="updatingFavoriteIds().has(consulta.id)"
+                        (click)="toggleConsultaFavorite(consulta)"
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg>
+                      </button>
+                      <div class="menu-wrap">
+                        <button
+                          class="menu-button"
+                          type="button"
+                          aria-label="Opciones del análisis"
+                          [attr.aria-expanded]="menuConsultaId() === consulta.id"
+                          (click)="toggleMenu(consulta.id)"
+                        >⋮</button>
+                        @if (menuConsultaId() === consulta.id) {
+                          <div class="menu-popover">
+                            <button type="button" [disabled]="deletingConsultaIds().has(consulta.id)" (click)="deleteConsulta(consulta)">Eliminar del historial</button>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="analysis-chips">
+                    <span>{{ consulta.resultado.negociosCercanos.length }} comercios en radio</span>
+                    <span>{{ consulta.resultado.brechas.length }} categorías con brecha detectada</span>
+                    @if (consulta.resultado.brechas.length) {
+                      <span class="leading-gap">Mayor brecha: {{ consulta.resultado.brechas[0].nombre }}</span>
+                    }
+                  </div>
+
+                  <div class="history-card-footer">
+                    <span>Radio {{ consulta.resultado.perfilDemografico.radioMetros }} m</span>
+                    <button class="reopen-button" type="button" (click)="reopenAnalysis(consulta)">Ver de nuevo</button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+
+          @if (historyPage() * historyLimit < historyTotal()) {
+            <button class="load-more" type="button" [disabled]="loadingMore()" (click)="loadEarlierHistory()">
+              {{ loadingMore() ? 'Cargando…' : 'Cargar anteriores' }}
+            </button>
+          }
+        } @else {
+          <p class="empty-state">Aún no tienes registros de análisis en tu historial.</p>
+        }
+      </section>
+    } @else {
+      <section id="favorites-panel" class="tab-panel" role="tabpanel" aria-labelledby="favorites-tab">
+        @if (favoritesError()) {
+          <p class="inline-error" role="alert">{{ favoritesError() }}</p>
+        } @else if (favoritesLoading() && !favoritesLoaded()) {
+          <p class="loading-state" role="status">Cargando negocios favoritos…</p>
+        } @else if (favoritos().length) {
+          <div class="favorites-list">
+            @for (favorite of favoritos(); track favorite.id) {
+              <article class="favorite-row">
+                <button class="favorite-main" type="button" (click)="openFavorite(favorite)">
+                  <span class="favorite-mark" aria-hidden="true">
+                    @if (favorite.negocio.categoria.tipo === 'COMERCIO') {
+                      <svg viewBox="0 0 24 24"><path d="M4 10h16l-2-6H6l-2 6Zm2 0v10h12V10M9 20v-6h6v6" /></svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>
+                    }
+                  </span>
+                  <span class="favorite-copy">
+                    <strong>{{ favorite.negocio.nombre }}</strong>
+                    <span>{{ favorite.negocio.categoria.nombre }}</span>
+                    <span>{{ favorite.negocio.direccion || 'Dirección no registrada' }}</span>
+                  </span>
+                </button>
+                <span class="source-badge" [class.osm]="favorite.negocio.fuente === 'OSM'">{{ getSourceLabel(favorite.negocio.fuente) }}</span>
+                <button
+                  class="remove-favorite"
+                  type="button"
+                  [disabled]="removingFavoriteIds().has(favorite.negocioId)"
+                  [attr.aria-label]="'Quitar ' + favorite.negocio.nombre + ' de favoritos'"
+                  (click)="removeFavorite(favorite)"
+                >{{ removingFavoriteIds().has(favorite.negocioId) ? 'Quitando…' : 'Quitar de favoritos' }}</button>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="empty-state">Todavía no tienes negocios favoritos.</p>
+        }
+      </section>
+    }
+  </main>
+
+  @if (selectedBusinessId(); as businessId) {
+    <app-business-detail-modal
+      [businessId]="businessId"
+      (closed)="closeBusinessDetail()"
+      (viewOnMap)="viewBusinessOnMap($event)"
+      (analyzed)="showBusinessAnalysis($event)"
+    />
+  }
+</div>

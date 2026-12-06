@@ -1,0 +1,89 @@
+<app-site-header />
+
+<main id="inicio">
+  <section class="hero page-wrap" aria-labelledby="hero-title">
+    <div class="hero-copy reveal">
+      <p class="eyebrow"><span></span> Geoportal de análisis comercial · Cuenca, Ecuador</p>
+      <h1 id="hero-title">Lee el entorno.<br><em>Decide con contexto.</em></h1>
+      <p class="hero-description">Cuenca MarketLens identifica brechas de oferta comercial a partir del perfil demográfico y los negocios de la Urbanización El Cebollar y su entorno inmediato.</p>
+      <div class="hero-actions">
+        <a class="button button-dark" routerLink="/registro">Explorar el geoportal <span aria-hidden="true">↗</span></a>
+        <a class="button button-login" routerLink="/login">Iniciar sesión</a>
+        <a class="button button-quiet" href="#metodologia">Conoce cómo funciona ↓</a>
+      </div>
+      <div class="evidence" aria-label="Datos del proyecto">
+        <div><strong>INEC 2022</strong><span>Perfil demográfico<br>por sector censal</span></div>
+        <div><strong>El Cebollar</strong><span>Área de estudio<br>del geoportal</span></div>
+        <div><strong>PostGIS</strong><span>Análisis<br>geoespacial</span></div>
+      </div>
+    </div>
+    <div class="image-frame reveal">
+      @if (heroImageAvailable()) {
+        <img class="landing-image" src="/assets/landing/captura-mapa.jpg" alt="Captura del geoportal MarketLens" (error)="heroImageAvailable.set(false)">
+      } @else {
+        <div class="image-placeholder" role="img" aria-label="Espacio para captura del geoportal"><span class="placeholder-icon" aria-hidden="true">⌖</span><strong>Captura del geoportal</strong><span>Imagen pendiente · se recomienda formato 16:9</span><code>/assets/landing/captura-mapa.jpg</code></div>
+      }
+    </div>
+  </section>
+
+  <section class="data-section" id="datos" aria-labelledby="data-title">
+    <div class="page-wrap data-layout">
+      <div class="data-copy reveal">
+        <p class="eyebrow">Fuentes y tratamiento</p>
+        <h2 id="data-title">¿De dónde<br>vienen <em>los datos?</em></h2>
+        <div class="source-item"><span class="source-index">01</span><div><h3>Perfil demográfico</h3><p>Censo de Población y Vivienda INEC 2022, a nivel de sector censal. Para estimar la población de un entorno, el sistema prorratea los datos según el área de cada sector que intersecta el buffer, bajo el supuesto de densidad uniforme. Es una estimación areal, no un conteo exacto dentro del radio.</p></div></div>
+        <div class="source-item"><span class="source-index">02</span><div><h3>Negocios y servicios</h3><p>Levantamiento propio realizado a pie en la zona, complementado con datos disponibles de OpenStreetMap.</p></div></div>
+      </div>
+      <div class="image-frame census-frame reveal">
+        @if (censusImageAvailable()) {
+          <img class="landing-image" src="/assets/landing/mapa-sectores-censales.jpg" alt="Diagrama de sectores censales y buffer de análisis" (error)="censusImageAvailable.set(false)">
+        } @else {
+          <div class="image-placeholder" role="img" aria-label="Espacio para diagrama de sectores censales y buffer"><span class="placeholder-icon" aria-hidden="true">◉</span><strong>Sectores censales + buffer</strong><span>Ilustración pendiente · se recomienda formato 4:3</span><code>/assets/landing/mapa-sectores-censales.jpg</code></div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="method-section" id="metodologia" aria-labelledby="method-title">
+    <div class="page-wrap">
+      <div class="section-heading reveal"><p class="eyebrow">Metodología</p><h2 id="method-title">Del punto geográfico a una<br><em>lectura del entorno.</em></h2><p>Una consulta integra tres pasos para aportar contexto a una decisión de localización.</p></div>
+      <div class="steps-grid">
+        <article class="step-card reveal"><div class="step-top"><span class="step-icon" aria-hidden="true">⌖</span><span class="step-number">01</span></div><h3>Selecciona un punto</h3><p>Define una ubicación dentro del área de estudio y el radio para analizar su entorno.</p><div class="step-foot"><span class="foot-line"></span> Ubicación + radio</div></article>
+        <article class="step-card reveal"><div class="step-top"><span class="step-icon" aria-hidden="true">◎</span><span class="step-number">02</span></div><h3>Conoce el perfil demográfico</h3><p>Consulta una estimación de las características demográficas de la población en el área seleccionada.</p><div class="step-foot"><span class="foot-line"></span> Sectores censales · INEC 2022</div></article>
+        <article class="step-card reveal"><div class="step-top"><span class="step-icon" aria-hidden="true">↗</span><span class="step-number">03</span></div><h3>Detecta brechas de oferta</h3><p>Consulta los negocios cercanos y las categorías sugeridas para reconocer oportunidades en el entorno.</p><div class="step-foot"><span class="foot-line"></span> Negocios + brechas sugeridas</div></article>
+      </div>
+      <p class="method-note reveal"><span>i</span> Los resultados describen el entorno analizado y sirven como insumo de consulta; no sustituyen un estudio de mercado integral.</p>
+    </div>
+  </section>
+
+  <section class="scope-section page-wrap" aria-labelledby="scope-title">
+    <div class="scope-heading reveal"><p class="eyebrow">Alcance del proyecto</p><h2 id="scope-title">Un análisis situado,<br><em>con límites claros.</em></h2></div>
+    <div class="scope-grid">
+      <article class="scope-card reveal"><span>01 / GEOGRAFÍA</span><h3>El Cebollar y su entorno</h3><p>El estudio cubre la Urbanización El Cebollar y su entorno inmediato en Cuenca. No representa a toda la ciudad.</p></article>
+      <article class="scope-card reveal"><span>02 / TEMPORALIDAD</span><h3>Fuentes con fechas distintas</h3><p>El perfil demográfico corresponde al Censo INEC 2022. Los negocios reflejan la fecha en que fueron levantados en campo y los datos disponibles de OpenStreetMap.</p></article>
+      <article class="scope-card reveal"><span>03 / INTERPRETACIÓN</span><h3>Oportunidades, no garantías</h3><p>El sistema señala oportunidades de oferta según los datos disponibles; no garantiza rentabilidad ni reemplaza una evaluación comercial completa. <a routerLink="/terminos">Consulta los términos.</a></p></article>
+    </div>
+  </section>
+
+  <section class="team-section" id="equipo" aria-labelledby="team-title">
+    <div class="page-wrap team-layout reveal"><div><p class="eyebrow">El equipo</p><h2 id="team-title">Dos roles,<br><em>un proyecto.</em></h2><p>Cuenca MarketLens es un proyecto académico de dos personas: desarrollo del geoportal, y metodología de investigación y análisis.</p></div><a class="button button-dark" routerLink="/contacto">Conoce al equipo <span aria-hidden="true">↗</span></a></div>
+  </section>
+
+  <section class="closing page-wrap reveal">
+    <div class="closing-copy"><p class="eyebrow"><span class="light-dot"></span> Cuenca MarketLens</p><h2>Explora el entorno.<br><em>Empieza con contexto.</em></h2><p>Consulta información comercial y demográfica para puntos de la Urbanización El Cebollar.</p><div class="closing-actions"><a class="button button-light" routerLink="/registro">Regístrate <span aria-hidden="true">↗</span></a><a class="button button-outline-light" routerLink="/login">Iniciar sesión</a></div></div>
+  </section>
+  <section class="landing-faq page-wrap reveal" aria-labelledby="faq-title">
+    <p class="eyebrow"><span></span> Documentación de ayuda</p>
+    <h2 id="faq-title">Preguntas frecuentes</h2>
+    <div class="faq-list">
+      @for (faq of faqs; track faq.question) {
+        <details class="faq-item">
+          <summary>{{ faq.question }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></summary>
+          <div class="faq-answer"><div><p>{{ faq.answer }}</p></div></div>
+        </details>
+      }
+    </div>
+  </section>
+</main>
+
+<app-site-footer />

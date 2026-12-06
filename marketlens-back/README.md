@@ -31,6 +31,10 @@
 $ npm install
 ```
 
+## Category catalog
+
+`GET /categorias` requires a valid session and returns the categories stored in the database, ordered by name. Each item includes `id`, `nombre`, and `tipo`.
+
 ## Compile and run the project
 
 ```bash

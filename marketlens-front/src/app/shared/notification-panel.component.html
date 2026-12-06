@@ -1,0 +1,69 @@
+<section class="notification-panel" role="dialog" aria-modal="true" aria-labelledby="notification-title" id="notifications-panel">
+  <header class="panel-heading">
+    <div>
+      <h2 id="notification-title">Notificaciones</h2>
+      <p>{{ unreadCount() }} sin leer</p>
+    </div>
+    <button class="close-button" type="button" aria-label="Cerrar notificaciones" (click)="closed.emit()">×</button>
+  </header>
+
+  <div class="panel-tools">
+    <div class="tabs" role="tablist" aria-label="Filtrar notificaciones">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'all'"
+        [class.active]="activeTab() === 'all'"
+        (click)="selectTab('all')"
+      >Todas ({{ notifications().length }})</button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'unread'"
+        [class.active]="activeTab() === 'unread'"
+        (click)="selectTab('unread')"
+      >No leídas ({{ unreadCount() }})</button>
+    </div>
+    <button
+      class="mark-all-button"
+      type="button"
+      [disabled]="bulkBusy() || !hasUnreadVisible()"
+      (click)="markAllVisibleRead()"
+    >{{ bulkBusy() ? 'Marcando…' : 'Marcar leídas' }}</button>
+  </div>
+
+  @if (error()) {
+    <p class="panel-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading() && !loaded()) {
+    <p class="panel-state" role="status">Cargando notificaciones…</p>
+  } @else if (visibleNotifications().length) {
+    <div class="notification-list">
+      @for (notification of visibleNotifications(); track notification.id) {
+        <button
+          class="notification-item"
+          type="button"
+          [class.unread]="!notification.leido"
+          (click)="activateNotification(notification)"
+        >
+          <span class="notification-copy">
+            <span class="notification-meta">
+              <span class="type-badge">{{ notification.tipo }}</span>
+              <time>{{ formatRelativeTime(notification.fecha) }}</time>
+            </span>
+            <span class="notification-message">{{ notification.mensaje }}</span>
+            @if (notification.negocioId) {
+              <span class="business-link">Ver detalle del negocio</span>
+            }
+          </span>
+          @if (!notification.leido) { <span class="unread-dot" aria-label="No leída"></span> }
+        </button>
+      }
+    </div>
+  } @else if (loaded() && !error() && notifications().length === 0) {
+    <p class="panel-state empty-state">No tienes notificaciones.</p>
+  } @else if (loaded() && !error()) {
+    <p class="panel-state empty-state">No tienes notificaciones sin leer.</p>
+  }
+</section>

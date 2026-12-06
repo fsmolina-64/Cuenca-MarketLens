@@ -1,0 +1,46 @@
+:host { display: block; min-height: 100vh; color: #1c1c1c; }
+.profile-page { min-height: calc(100vh - 72px); padding: 28px 16px 56px; background: #faf9f6; }
+.page-container { width: min(100%, 520px); margin: 0 auto; }
+.breadcrumb { display: flex; align-items: center; gap: 9px; color: #5b5f66; font-size: 11px; }
+.breadcrumb a { color: #5b5f66; text-decoration: none; }
+.breadcrumb a:hover, .recovery-link:hover { color: #14253b; text-decoration: underline; }
+.breadcrumb [aria-current="page"] { color: #14253b; font-weight: 600; }
+.page-heading { margin: 24px 0 20px; }
+.eyebrow { color: #5b5f66; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.page-heading h1 { margin: 6px 0; color: #14253b; font: 600 27px/1.2 'IBM Plex Sans', sans-serif; }
+.page-heading p { margin: 0; color: #5b5f66; font-size: 12px; line-height: 1.6; }
+.identity-card { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 16px; border: 1px solid #e7e1d3; border-radius: 9px; background: #fff; }
+.avatar { width: 58px; height: 58px; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border: 2px solid #e7e1d3; border-radius: 50%; background: #14253b; color: #faf9f6; font: 600 19px 'IBM Plex Sans', sans-serif; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.identity-copy h2 { margin: 0 0 7px; color: #1c1c1c; font: 600 17px 'IBM Plex Sans', sans-serif; overflow-wrap: anywhere; }
+.role-badge { display: inline-flex; padding: 4px 8px; border-radius: 20px; background: #f1eee7; color: #14253b; font-size: 10px; font-weight: 600; }
+.profile-form { display: grid; gap: 14px; }
+.settings-card { padding: 18px; border: 1px solid #e8e5de; border-radius: 9px; background: #fff; box-shadow: 0 4px 18px #1c1c1c08; }
+.section-heading { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 17px; }
+.section-icon { width: 27px; height: 27px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 6px; background: #f1eee7; color: #14253b; font-size: 17px; }
+.section-heading h2 { margin: 1px 0 4px; color: #14253b; font: 600 15px 'IBM Plex Sans', sans-serif; }
+.section-heading p { margin: 0; color: #5b5f66; font-size: 10px; line-height: 1.5; }
+.settings-card label { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0 6px; color: #1c1c1c; font-size: 11px; font-weight: 600; }
+.settings-card input { width: 100%; min-height: 40px; padding: 0 11px; border: 1px solid #d9d6ce; border-radius: 5px; outline: none; background: #faf9f6; color: #1c1c1c; font: 12px Inter, sans-serif; }
+.settings-card input:focus { border-color: #14253b; box-shadow: 0 0 0 3px #14253b16; }
+.settings-card input.ng-touched.ng-invalid { border-color: #a7463e; }
+.label-hint { color: #5b5f66; font-size: 10px; font-weight: 400; }
+.field-error { display: block; margin-top: 5px; color: #a7463e; font-size: 10px; line-height: 1.4; }
+.recovery-link { display: inline-block; margin-top: 15px; color: #14253b; font-size: 10px; font-weight: 600; text-decoration: none; }
+.feedback { margin: 0 0 12px; padding: 9px 10px; border-radius: 5px; font-size: 11px; line-height: 1.5; }
+.error-feedback { background: #fff0ee; color: #923e36; }
+.success-feedback { background: #f0f8f1; color: #356044; }
+.form-actions { padding: 0 2px; }
+.save-button { width: 100%; min-height: 43px; border: 0; border-radius: 5px; background: #14253b; color: #faf9f6; font-size: 12px; font-weight: 600; cursor: pointer; }
+.save-button:hover:not(:disabled) { background: #243b58; }
+.save-button:disabled { opacity: .7; cursor: wait; }
+.secondary-actions { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 12px; }
+.reset-button { padding: 0; border: 0; background: none; color: #5b5f66; font-size: 10px; cursor: pointer; }
+.reset-button:hover:not(:disabled) { color: #14253b; text-decoration: underline; }
+.secondary-actions p { margin: 0; color: #5b5f66; font-size: 9px; text-align: right; line-height: 1.5; }
+.state-card { padding: 22px; border: 1px solid #e7e1d3; border-radius: 8px; background: #fff; color: #5b5f66; font-size: 12px; }
+.error-state p { margin: 0 0 10px; color: #923e36; }
+.error-state a { color: #14253b; font-size: 11px; font-weight: 600; }
+@media (min-width: 768px) { .profile-page { padding: 34px 24px 64px; } .page-heading h1 { font-size: 30px; } .settings-card { padding: 20px; } }
+@media (max-width: 374px) { .profile-page { padding-inline: 12px; } .settings-card { padding: 15px; } .secondary-actions { flex-direction: column; } .secondary-actions p { text-align: left; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }

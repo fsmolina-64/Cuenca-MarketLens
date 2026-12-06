@@ -1,0 +1,188 @@
+<div class="compare-shell">
+  <main class="compare-main">
+    <header class="module-heading">
+      <div>
+        <span class="eyebrow">Análisis territorial comparativo</span>
+        <h1>Comparar Sectores y Puntos</h1>
+        <p>Compara el perfil demográfico, los negocios cercanos y las brechas de oferta de puntos consultados.</p>
+      </div>
+      <a class="explore-link" routerLink="/explorar">Explorar el mapa</a>
+    </header>
+
+    <section class="point-selector" aria-labelledby="point-selector-title">
+      <div class="selector-heading">
+        <div>
+          <span class="eyebrow">Selección</span>
+          <h2 id="point-selector-title">Puntos en análisis</h2>
+        </div>
+        <div class="add-point-wrap">
+          <button
+            class="add-point-button"
+            type="button"
+            [disabled]="puntos().length >= 3"
+            [attr.aria-expanded]="panelSelector() !== null"
+            (click)="panelSelector() ? closeSelector() : panelSelector.set('menu')"
+          >+ Agregar punto</button>
+          @if (panelSelector() === 'menu') {
+            <div class="add-menu">
+              <button type="button" (click)="openFavoritesPicker()">Desde favoritos</button>
+              <button type="button" (click)="openNewPointMap()">Punto nuevo</button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="point-chips">
+        @for (point of puntos(); track point.id) {
+          <div class="point-chip">
+            <span class="point-dot"></span>
+            <span>{{ formatCoordinates(point) }} · {{ point.resultado.perfilDemografico.radioMetros }} m</span>
+            <button type="button" [disabled]="puntos().length <= 2" [attr.aria-label]="'Quitar punto ' + formatCoordinates(point)" (click)="removePoint(point.id)">×</button>
+          </div>
+        } @empty {
+          <p>Añade al menos dos puntos para iniciar la comparación.</p>
+        }
+      </div>
+
+      @if (panelSelector() === 'favoritos') {
+        <div class="selector-panel">
+          <div class="selector-panel-heading">
+            <h3>Puntos guardados como favoritos</h3>
+            <button type="button" aria-label="Cerrar selector" (click)="closeSelector()">×</button>
+          </div>
+          @if (loadingFavoritos()) {
+            <p class="panel-message" role="status">Cargando favoritos…</p>
+          } @else if (favoritosError()) {
+            <p class="error-message" role="alert">{{ favoritosError() }}</p>
+          } @else if (puntosFavoritos().length) {
+            <div class="favorite-point-list">
+              @for (point of puntosFavoritos(); track point.id) {
+                <button
+                  type="button"
+                  [disabled]="puntos().length >= 3 || isPointSelected(point.id) || loadingFavoritoId() !== null"
+                  (click)="addFavoritePoint(point)"
+                >
+                  <span>{{ formatCoordinates(point) }}</span>
+                  <small>{{ point.resultado.perfilDemografico.radioMetros }} m · {{ formatDate(point.fecha) }}</small>
+                  @if (loadingFavoritoId() === point.id) { <span class="loading-label">Cargando detalle…</span> }
+                  @if (isPointSelected(point.id)) { <span class="selected-label">Ya agregado</span> }
+                </button>
+              }
+            </div>
+          } @else {
+            <p class="panel-message">No tienes puntos de análisis marcados como favoritos.</p>
+          }
+        </div>
+      }
+
+      @if (panelSelector() === 'nuevo') {
+        <div class="new-point-panel">
+          <div class="selector-panel-heading">
+            <div>
+              <h3>Seleccionar punto en el mapa</h3>
+              <p>Elige un radio y selecciona una ubicación dentro del área de estudio.</p>
+            </div>
+            <button type="button" aria-label="Cerrar mapa" (click)="closeSelector()">×</button>
+          </div>
+          <div class="radio-picker" role="group" aria-label="Radio de análisis para el punto nuevo">
+            @for (radio of radios; track radio) {
+              <button type="button" [class.active]="radioMetros() === radio" [attr.aria-pressed]="radioMetros() === radio" (click)="setRadio(radio)">{{ radio }} m</button>
+            }
+          </div>
+          <div #newPointMap class="new-point-map" role="application" aria-label="Mapa para elegir un punto de comparación"></div>
+          @if (mapaError()) { <p class="error-message" role="alert">{{ mapaError() }}</p> }
+          @if (creandoPunto()) { <p class="panel-message" role="status">Consultando y guardando el punto…</p> }
+          @if (puntoSeleccionado()) {
+            <p class="selected-coordinate">Punto seleccionado: {{ puntoSeleccionado()?.lat?.toFixed(4) }}, {{ puntoSeleccionado()?.lng?.toFixed(4) }}</p>
+          }
+        </div>
+      }
+
+      @if (errorGeneral()) {
+        <p class="error-message" role="alert">{{ errorGeneral() }}</p>
+      }
+    </section>
+
+    @if (puntos().length < 2) {
+      <p class="comparison-prompt">Agrega {{ 2 - puntos().length }} punto(s) más para comparar.</p>
+    } @else {
+      <section
+        class="comparison-grid"
+        [style.--point-count]="puntos().length"
+        [attr.aria-label]="'Comparación de ' + puntos().length + ' puntos'"
+      >
+        @for (point of puntos(); track point.id; let index = $index) {
+          <article class="comparison-column">
+            <header class="column-heading">
+              <div>
+                <span class="point-number">Punto {{ index + 1 }}</span>
+                <h2>{{ formatCoordinates(point) }}</h2>
+              </div>
+              <button type="button" [disabled]="puntos().length <= 2" [attr.aria-label]="'Quitar punto ' + formatCoordinates(point)" (click)="removePoint(point.id)">×</button>
+            </header>
+            <p class="query-date">{{ formatDate(point.fecha) }} · Radio {{ point.resultado.perfilDemografico.radioMetros }} m</p>
+
+            <section class="comparison-block demographic-block">
+              <h3>Perfil demográfico</h3>
+              @let populationDelta = populationDifference(point);
+              <div class="metric-value" [class.divergent]="populationDelta !== null">
+                <span>Población estimada</span>
+                <strong>{{ formatPopulation(point.resultado.perfilDemografico.poblacionEstimada) }}</strong>
+                @if (populationDelta !== null) {
+                  <small>{{ formatDifference(populationDelta) }} vs. promedio de los otros puntos</small>
+                }
+              </div>
+              <div class="coverage-value">
+                <span>Cobertura del área</span>
+                <strong>{{ formatCoverage(point.resultado.perfilDemografico.coberturaFraccion) }}</strong>
+              </div>
+              <p class="sector-counts">{{ point.resultado.perfilDemografico.sectoresConDato }} sectores con dato · {{ point.resultado.perfilDemografico.sectoresSinDato }} sin dato</p>
+            </section>
+
+            <section class="comparison-block business-block">
+              <h3>Negocios cercanos</h3>
+              <strong class="business-count">{{ point.resultado.negociosCercanos.length }}</strong>
+              <span class="business-caption">negocios registrados en el radio</span>
+              @if (point.resultado.negociosCercanos.length) {
+                <details>
+                  <summary>Ver primeros {{ visibleBusinessCount(point) }} de {{ point.resultado.negociosCercanos.length }}</summary>
+                  <ul>
+                    @for (business of point.resultado.negociosCercanos.slice(0, 5); track business.id) {
+                      <li><span>{{ business.nombre }}</span><small>{{ business.categoria.nombre }}</small></li>
+                    }
+                  </ul>
+                </details>
+              }
+            </section>
+
+            <section class="comparison-block gaps-block">
+              <h3>Brechas de oferta</h3>
+              @if (point.resultado.brechas.length) {
+                @let topGap = point.resultado.brechas[0];
+                @let gapDifference = topGapDifference(point);
+                <div class="metric-value top-gap-value" [class.divergent]="gapDifference !== null">
+                  <span>Score de la primera brecha</span>
+                  <strong>{{ topGap.score }}</strong>
+                  @if (gapDifference !== null) {
+                    <small>{{ formatDifference(gapDifference) }} vs. promedio de los otros puntos</small>
+                  }
+                </div>
+                <ul class="gap-list">
+                  @for (gap of point.resultado.brechas; track gap.categoriaId) {
+                    <li>
+                      <strong>{{ gap.nombre }}</strong>
+                      <span>Negocio más cercano: {{ formatPopulation(gap.distanciaMasCercanaMetros) }} m</span>
+                      @if (gap.tieneSimilarCerca) { <small>Hay oferta similar dentro del radio.</small> }
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="panel-message">No hay categorías con frecuencia suficiente para comparar en este radio.</p>
+              }
+            </section>
+          </article>
+        }
+      </section>
+    }
+  </main>
+</div>
