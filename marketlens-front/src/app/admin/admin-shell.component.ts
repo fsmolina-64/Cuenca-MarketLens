@@ -171,6 +171,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   currentSection(): string {
     if (this.router.url.startsWith('/admin/usuarios')) return 'Usuarios';
     if (this.router.url.startsWith('/admin/dashboard')) return 'Dashboard General';
+    if (this.router.url.startsWith('/admin/auditoria')) return 'Auditoría';
     return 'Negocios';
   }
 
