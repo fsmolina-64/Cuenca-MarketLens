@@ -34,6 +34,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', loadComponent: () => import('./admin/admin-dashboard.component').then((module) => module.AdminDashboardComponent) },
       { path: 'negocios', loadComponent: () => import('./admin/admin-negocios.component').then((module) => module.AdminNegociosComponent) },
+      { path: 'categorias', loadComponent: () => import('./admin/admin-categorias.component').then((module) => module.AdminCategoriasComponent) },
       { path: 'usuarios', loadComponent: () => import('./admin/admin-usuarios.component').then((module) => module.AdminUsuariosComponent) },
       { path: 'auditoria', loadComponent: () => import('./admin/admin-auditoria.component').then((module) => module.AdminAuditoriaComponent) },
       { path: '**', redirectTo: 'negocios' },

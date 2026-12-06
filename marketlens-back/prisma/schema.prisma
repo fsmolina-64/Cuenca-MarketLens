@@ -69,6 +69,7 @@ model Categoria {
   nombre String      @unique
   tipo   TipoNegocio
   grupo  String?
+  activo Boolean     @default(true)
 
   negocios Negocio[]
 

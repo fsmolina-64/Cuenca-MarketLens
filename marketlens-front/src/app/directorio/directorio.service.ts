@@ -12,6 +12,19 @@ export interface CategoriaNegocio {
   tipo: TipoNegocio;
 }
 
+export interface CategoriaAdmin extends CategoriaNegocio {
+  grupo: string | null;
+  activo: boolean;
+  negociosAsignados: number;
+}
+
+export interface CategoriaWrite {
+  nombre: string;
+  tipo: TipoNegocio;
+  grupo?: string | null;
+  activo?: boolean;
+}
+
 export interface Negocio {
   id: string;
   nombre: string;
@@ -61,6 +74,22 @@ export class DirectorioService {
 
   getCategorias(): Observable<CategoriaNegocio[]> {
     return this.http.get<CategoriaNegocio[]>(`${environment.apiUrl}/categorias`);
+  }
+
+  getCategoriasAdmin(): Observable<CategoriaAdmin[]> {
+    return this.http.get<CategoriaAdmin[]>(`${environment.apiUrl}/categorias`);
+  }
+
+  createCategoria(payload: CategoriaWrite): Observable<CategoriaAdmin> {
+    return this.http.post<CategoriaAdmin>(`${environment.apiUrl}/categorias`, payload);
+  }
+
+  updateCategoria(id: string, payload: Partial<CategoriaWrite>): Observable<CategoriaAdmin> {
+    return this.http.patch<CategoriaAdmin>(`${environment.apiUrl}/categorias/${encodeURIComponent(id)}`, payload);
+  }
+
+  deleteCategoria(id: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${environment.apiUrl}/categorias/${encodeURIComponent(id)}`);
   }
 
   getNegocios(query: NegociosQuery): Observable<NegociosPage> {

@@ -35,6 +35,9 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
           <a routerLink="/admin/negocios" routerLinkActive="active" (click)="menuOpen.set(false)">
             <span class="nav-icon">▦</span>Negocios
           </a>
+          <a routerLink="/admin/categorias" routerLinkActive="active" (click)="menuOpen.set(false)">
+            <span class="nav-icon">▤</span>Categorías
+          </a>
           <a routerLink="/admin/usuarios" routerLinkActive="active" (click)="menuOpen.set(false)">
             <span class="nav-icon">♙</span>Usuarios
           </a>
@@ -170,6 +173,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
 
   currentSection(): string {
     if (this.router.url.startsWith('/admin/usuarios')) return 'Usuarios';
+    if (this.router.url.startsWith('/admin/categorias')) return 'Categorías';
     if (this.router.url.startsWith('/admin/dashboard')) return 'Dashboard General';
     if (this.router.url.startsWith('/admin/auditoria')) return 'Auditoría';
     return 'Negocios';

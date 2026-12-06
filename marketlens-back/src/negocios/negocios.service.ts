@@ -54,6 +54,12 @@ export class NegocioService {
       );
     }
 
+    if (!categoria.activo) {
+      throw new BadRequestException(
+        `La categoría "${categoria.nombre}" está oculta y no admite nuevos negocios.`,
+      );
+    }
+
     // 2. Coordenadas válidas (lanza 400 si no).
     this.geoService.validarCoordenadas(dto.lat, dto.lng);
 
@@ -225,6 +231,11 @@ export class NegocioService {
       if (!categoria) {
         throw new BadRequestException(
           `La categoría con id "${dto.categoriaId}" no existe.`,
+        );
+      }
+      if (!categoria.activo) {
+        throw new BadRequestException(
+          `La categoría "${categoria.nombre}" está oculta y no admite nuevos negocios.`,
         );
       }
     }
