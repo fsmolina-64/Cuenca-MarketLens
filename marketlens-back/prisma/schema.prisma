@@ -43,6 +43,7 @@ model Usuario {
   negociosCreados  Negocio[]            @relation("NegociosCreadosPor")
   auditorias       AuditLog[]           @relation("AccionesAdmin")
   resetTokens      PasswordResetToken[]
+  resenas          Resena[]
 
   @@map("usuarios")
 }
@@ -96,6 +97,7 @@ model Negocio {
   fotos          NegocioFoto[]
   favoritos      FavoritoNegocio[]
   notificaciones Notificacion[]
+  resenas        Resena[]
 
   @@index([categoriaId])
   @@map("negocios")
@@ -200,3 +202,20 @@ model Notificacion {
   @@index([usuarioId, leido])
   @@map("notificaciones")
 }
+model Resena {
+  id        String   @id @default(cuid())
+  usuarioId String
+  negocioId String
+  calificacion Int
+  comentario String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+  negocio Negocio @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, negocioId])
+  @@index([negocioId])
+  @@map("resenas")
+}
+

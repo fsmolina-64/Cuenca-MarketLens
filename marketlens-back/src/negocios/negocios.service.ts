@@ -27,6 +27,8 @@ interface NegocioRow {
   categoria_id?: string;
   categoria_nombre?: string;
   categoria_tipo?: string;
+  calificacion_promedio?: number | string;
+  total_resenas?: number | string;
 }
 
 interface CategoriaNegocio {
@@ -175,9 +177,15 @@ export class NegocioService {
         n."id", n."nombre", n."descripcion", n."direccion", n."oculto", n."fuente",
         n."creadoPorId", n."createdAt", n."updatedAt",
         ${coords},
-        c."id" AS categoria_id, c."nombre" AS categoria_nombre, c."tipo" AS categoria_tipo
+        c."id" AS categoria_id, c."nombre" AS categoria_nombre, c."tipo" AS categoria_tipo,
+        r.calificacion_promedio, r.total_resenas
       FROM "negocios" n
       JOIN "categorias" c ON c."id" = n."categoriaId"
+      LEFT JOIN (
+        SELECT "negocioId", AVG("calificacion")::numeric(10,2) AS calificacion_promedio, COUNT(*) AS total_resenas
+        FROM "resenas"
+        GROUP BY "negocioId"
+      ) r ON r."negocioId" = n."id"
       ${whereSql}
       ${orderBySql}
       ${paginateSql}
@@ -350,9 +358,15 @@ export class NegocioService {
         n."id", n."nombre", n."descripcion", n."direccion", n."oculto", n."fuente",
         n."creadoPorId", n."createdAt", n."updatedAt",
         ${coords},
-        c."id" AS categoria_id, c."nombre" AS categoria_nombre, c."tipo" AS categoria_tipo
+        c."id" AS categoria_id, c."nombre" AS categoria_nombre, c."tipo" AS categoria_tipo,
+        r.calificacion_promedio, r.total_resenas
       FROM "negocios" n
       JOIN "categorias" c ON c."id" = n."categoriaId"
+      LEFT JOIN (
+        SELECT "negocioId", AVG("calificacion")::numeric(10,2) AS calificacion_promedio, COUNT(*) AS total_resenas
+        FROM "resenas"
+        GROUP BY "negocioId"
+      ) r ON r."negocioId" = n."id"
       WHERE n."id" = ${id}
     `;
     const rows: any[] = await this.prisma.$queryRaw(sql);
@@ -386,6 +400,10 @@ export class NegocioService {
       creadoPorId: row.creadoPorId,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      calificacionPromedio: row.calificacion_promedio
+        ? Math.round(Number(row.calificacion_promedio) * 10) / 10
+        : null,
+      totalResenas: Number(row.total_resenas ?? 0),
     };
   }
 }

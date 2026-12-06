@@ -17,6 +17,7 @@ import { AuditoriaModule } from './auditoria/auditoria.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { CategoriasModule } from './categorias/categorias.module';
+import { ResenasModule } from './resenas/resenas.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { CategoriasModule } from './categorias/categorias.module';
     }),
     PrismaModule,
     CategoriasModule,
+    ResenasModule,
     AuthModule,
     NegocioModule,
     BrechasModule,
