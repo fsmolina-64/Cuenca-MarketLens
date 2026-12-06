@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ConsultaPunto } from '../explorar/consulta-punto.service';
 import { BusinessDetailModalComponent } from '../shared/business-detail-modal.component';
-import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
 import {
   CategoriaNegocio,
   DirectorioService,
@@ -24,7 +23,7 @@ const LIMITE_POR_PAGINA = 12;
 @Component({
   selector: 'app-directorio',
   standalone: true,
-  imports: [GeoportalHeaderComponent, BusinessDetailModalComponent],
+  imports: [BusinessDetailModalComponent],
   templateUrl: './directorio.component.html',
   styleUrl: './directorio.component.scss',
 })

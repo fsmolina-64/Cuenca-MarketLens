@@ -14,7 +14,6 @@ import { Router, RouterLink } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
 import * as L from 'leaflet';
 import { Negocio } from '../directorio/directorio.service';
-import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
 import { BusinessDetailModalComponent } from '../shared/business-detail-modal.component';
 import { ConsultaPunto } from '../explorar/consulta-punto.service';
 import { FavoritoNegocio, HistorialService } from './historial.service';
@@ -26,7 +25,7 @@ const HISTORIAL_LIMIT = 10;
 @Component({
   selector: 'app-historial',
   standalone: true,
-  imports: [GeoportalHeaderComponent, RouterLink, BusinessDetailModalComponent],
+  imports: [RouterLink, BusinessDetailModalComponent],
   templateUrl: './historial.component.html',
   styleUrl: './historial.component.scss',
 })

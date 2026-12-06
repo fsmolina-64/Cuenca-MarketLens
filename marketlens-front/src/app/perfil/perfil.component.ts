@@ -3,13 +3,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
 import { ActualizarPerfil, AuthService, UsuarioPerfil } from '../auth/auth.service';
 
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [GeoportalHeaderComponent, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './perfil.component.html',
   styleUrl: './perfil.component.scss',
 })
@@ -174,9 +173,12 @@ export class PerfilComponent implements OnInit {
             this.passwordMessage.set('La contraseña se actualizó correctamente.');
           },
           error: (error: HttpErrorResponse) => {
-            this.passwordError.set(error.status === 401
-              ? 'La contraseña actual no coincide.'
-              : 'No se pudo cambiar la contraseña.');
+            const message = error.error?.message;
+            this.passwordError.set(Array.isArray(message)
+              ? message.join(' ')
+              : typeof message === 'string'
+                ? message
+                : 'No se pudo cambiar la contraseña.');
           },
         });
     }

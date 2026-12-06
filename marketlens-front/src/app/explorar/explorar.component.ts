@@ -14,7 +14,6 @@ import { Subscription, take } from 'rxjs';
 import * as L from 'leaflet';
 import { Negocio } from '../directorio/directorio.service';
 import { BusinessDetailModalComponent } from '../shared/business-detail-modal.component';
-import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
 import {
   ConsultaPunto,
   ConsultaPuntoService,
@@ -26,7 +25,7 @@ type CapaBase = 'calle' | 'satelite';
 @Component({
   selector: 'app-explorar',
   standalone: true,
-  imports: [DecimalPipe, GeoportalHeaderComponent, BusinessDetailModalComponent],
+  imports: [DecimalPipe, BusinessDetailModalComponent],
   templateUrl: './explorar.component.html',
   styleUrl: './explorar.component.scss',
 })

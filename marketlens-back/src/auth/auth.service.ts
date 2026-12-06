@@ -197,7 +197,7 @@ export class AuthService {
 
     const currentPasswordMatches = await bcrypt.compare(dto.currentPassword, usuario.passwordHash);
     if (!currentPasswordMatches) {
-      throw new UnauthorizedException('La contraseña actual es incorrecta');
+      throw new BadRequestException('La contraseña actual es incorrecta');
     }
 
     const saltRounds = Number(this.config.get<string>('BCRYPT_SALT_ROUNDS') ?? '10');

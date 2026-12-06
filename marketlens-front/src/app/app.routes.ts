@@ -8,14 +8,22 @@ import { RestablecerContrasenaComponent } from './auth/restablecer-contrasena.co
 import { ContactoComponent } from './contacto/contacto.component';
 import { TerminosComponent } from './terminos/terminos.component';
 import { AlcanceComponent } from './alcance/alcance.component';
+import { authGuard } from './auth/auth.guard';
 import { adminRoleGuard } from './auth/admin-role.guard';
 
 export const routes: Routes = [
-  { path: 'comparar', loadComponent: () => import('./comparar/comparar.component').then((module) => module.CompararComponent) },
-  { path: 'historial', loadComponent: () => import('./historial/historial.component').then((module) => module.HistorialComponent) },
-  { path: 'directorio', loadComponent: () => import('./directorio/directorio.component').then((module) => module.DirectorioComponent) },
-  { path: 'explorar', loadComponent: () => import('./explorar/explorar.component').then((module) => module.ExplorarComponent) },
-  { path: 'perfil', loadComponent: () => import('./perfil/perfil.component').then((module) => module.PerfilComponent) },
+  {
+    path: '',
+    loadComponent: () => import('./user/user-shell.component').then((module) => module.UserShellComponent),
+    canActivate: [authGuard],
+    children: [
+      { path: 'explorar', loadComponent: () => import('./explorar/explorar.component').then((module) => module.ExplorarComponent) },
+      { path: 'directorio', loadComponent: () => import('./directorio/directorio.component').then((module) => module.DirectorioComponent) },
+      { path: 'historial', loadComponent: () => import('./historial/historial.component').then((module) => module.HistorialComponent) },
+      { path: 'comparar', loadComponent: () => import('./comparar/comparar.component').then((module) => module.CompararComponent) },
+      { path: 'perfil', loadComponent: () => import('./perfil/perfil.component').then((module) => module.PerfilComponent) },
+    ],
+  },
   { path: 'admin/login', component: AdminLoginComponent },
   {
     path: 'admin',

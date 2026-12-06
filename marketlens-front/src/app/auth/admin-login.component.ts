@@ -101,7 +101,7 @@ export class AdminLoginComponent {
     this.loading.set(true);
     this.auth.loginAdmin(this.form.getRawValue()).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: () => {
-        void this.router.navigateByUrl('/admin/negocios');
+        void this.router.navigateByUrl('/admin/dashboard');
       },
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(error.status === 401 ? 'Credenciales inválidas' : 'No fue posible iniciar sesión. Inténtalo de nuevo.');

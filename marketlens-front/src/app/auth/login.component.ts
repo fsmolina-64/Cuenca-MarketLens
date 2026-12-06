@@ -41,8 +41,7 @@ export class LoginComponent {
     this.loading.set(true);
     this.auth.login(this.form.getRawValue()).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: () => {
-        // TODO: cambiar a '/mapa' cuando ese módulo exista.
-        void this.router.navigateByUrl('/');
+        void this.router.navigateByUrl('/explorar');
       },
       error: (error: HttpErrorResponse) => this.errorMessage.set(this.getErrorMessage(error)),
     });

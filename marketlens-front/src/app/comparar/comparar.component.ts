@@ -10,7 +10,6 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
-import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
 import { ConsultaPunto } from '../explorar/consulta-punto.service';
 import { CompararService } from './comparar.service';
 
@@ -23,7 +22,7 @@ const MIN_PUNTOS = 2;
 @Component({
   selector: 'app-comparar',
   standalone: true,
-  imports: [GeoportalHeaderComponent, RouterLink],
+  imports: [RouterLink],
   templateUrl: './comparar.component.html',
   styleUrl: './comparar.component.scss',
 })

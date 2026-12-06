@@ -188,14 +188,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
       },
       error: (error: HttpErrorResponse) => {
         this.profileLoading.set(false);
-        if (error.status === 401) {
-          localStorage.removeItem('marketlens_token');
-          localStorage.removeItem('marketlens_usuario');
-          this.notifications.clear();
-          void this.router.navigateByUrl('/admin/login');
-          return;
-        }
-        this.profileError.set('No se pudo cargar el perfil administrativo.');
+        if (error.status !== 401) this.profileError.set('No se pudo cargar el perfil administrativo.');
       },
     }));
   }
