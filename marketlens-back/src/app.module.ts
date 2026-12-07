@@ -18,6 +18,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { CategoriasModule } from './categorias/categorias.module';
 import { ResenasModule } from './resenas/resenas.module';
+import { NegocioFotosModule } from './negocio-fotos/negocio-fotos.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { ResenasModule } from './resenas/resenas.module';
     PrismaModule,
     CategoriasModule,
     ResenasModule,
+    NegocioFotosModule,
     AuthModule,
     NegocioModule,
     BrechasModule,

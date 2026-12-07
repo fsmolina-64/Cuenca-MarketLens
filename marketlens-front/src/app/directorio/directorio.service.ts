@@ -30,6 +30,13 @@ export interface Negocio {
   nombre: string;
   categoria: CategoriaNegocio;
   descripcion: string | null;
+  telefono: string | null;
+  whatsapp: string | null;
+  facebook: string | null;
+  instagram: string | null;
+  sitioWeb: string | null;
+  calificacionPromedio: number | null;
+  totalResenas: number;
   lat: number;
   lng: number;
   direccion: string | null;

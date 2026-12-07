@@ -7,6 +7,14 @@ import { CategoriaNegocio, DirectorioService, Negocio, NegocioWrite } from '../d
 
 const EL_CEBOLLAR: L.LatLngExpression = [-2.8834, -79.0165];
 
+type NegocioContacto = {
+  telefono?: string | null;
+  whatsapp?: string | null;
+  facebook?: string | null;
+  instagram?: string | null;
+  sitioWeb?: string | null;
+};
+
 @Component({
   selector: 'app-negocio-form-modal',
   standalone: true,
@@ -59,6 +67,27 @@ const EL_CEBOLLAR: L.LatLngExpression = [-2.8834, -79.0165];
                 <span>Negocio oculto para usuarios</span>
               </label>
             }
+            <h3 class="field full">Contacto (opcional)</h3>
+            <label class="field">
+              <span>Teléfono <em>Opcional</em></span>
+              <input type="text" formControlName="telefono" maxlength="20" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>WhatsApp <em>Opcional</em></span>
+              <input type="text" formControlName="whatsapp" maxlength="20" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Facebook <em>Opcional</em></span>
+              <input type="text" formControlName="facebook" maxlength="255" autocomplete="off" placeholder="https://facebook.com/tunegocio" />
+            </label>
+            <label class="field">
+              <span>Instagram <em>Opcional</em></span>
+              <input type="text" formControlName="instagram" maxlength="255" autocomplete="off" placeholder="https://instagram.com/tunegocio" />
+            </label>
+            <label class="field full">
+              <span>Sitio web <em>Opcional</em></span>
+              <input type="text" formControlName="sitioWeb" maxlength="255" autocomplete="off" placeholder="https://tunegocio.com" />
+            </label>
           </div>
           @if (errorMessage()) { <div class="error-message" role="alert">{{ errorMessage() }}</div> }
           <footer class="dialog-footer">
@@ -117,7 +146,7 @@ const EL_CEBOLLAR: L.LatLngExpression = [-2.8834, -79.0165];
   `],
 })
 export class NegocioFormModalComponent implements AfterViewInit, OnDestroy {
-  @Input() business: Negocio | null = null;
+  @Input() business: (Negocio & NegocioContacto) | null = null;
   @Input() categories: CategoriaNegocio[] = [];
   @Output() readonly closed = new EventEmitter<void>();
   @Output() readonly saved = new EventEmitter<void>();
@@ -136,6 +165,11 @@ export class NegocioFormModalComponent implements AfterViewInit, OnDestroy {
     categoriaId: this.fb.nonNullable.control('', Validators.required),
     descripcion: this.fb.nonNullable.control('', Validators.maxLength(1000)),
     direccion: this.fb.nonNullable.control('', Validators.maxLength(240)),
+    telefono: this.fb.nonNullable.control(''),
+    whatsapp: this.fb.nonNullable.control(''),
+    facebook: this.fb.nonNullable.control(''),
+    instagram: this.fb.nonNullable.control(''),
+    sitioWeb: this.fb.nonNullable.control(''),
     lat: this.fb.control<number | null>(null, [Validators.required, Validators.min(-90), Validators.max(90)]),
     lng: this.fb.control<number | null>(null, [Validators.required, Validators.min(-180), Validators.max(180)]),
     oculto: this.fb.nonNullable.control(false),
@@ -162,6 +196,11 @@ export class NegocioFormModalComponent implements AfterViewInit, OnDestroy {
         categoriaId: this.business.categoria.id,
         descripcion: this.business.descripcion ?? '',
         direccion: this.business.direccion ?? '',
+        telefono: this.business.telefono ?? '',
+        whatsapp: this.business.whatsapp ?? '',
+        facebook: this.business.facebook ?? '',
+        instagram: this.business.instagram ?? '',
+        sitioWeb: this.business.sitioWeb ?? '',
         lat: this.business.lat,
         lng: this.business.lng,
         oculto: this.business.oculto,
@@ -198,7 +237,7 @@ export class NegocioFormModalComponent implements AfterViewInit, OnDestroy {
     const values = this.form.getRawValue();
     if (values.lat === null || values.lng === null) return;
 
-    const payload: NegocioWrite = {
+    const payload: NegocioWrite & NegocioContacto = {
       nombre: values.nombre.trim(),
       categoriaId: values.categoriaId,
       lat: values.lat,
@@ -206,13 +245,28 @@ export class NegocioFormModalComponent implements AfterViewInit, OnDestroy {
     };
     const descripcion = values.descripcion.trim();
     const direccion = values.direccion.trim();
+    const telefono = values.telefono.trim();
+    const whatsapp = values.whatsapp.trim();
+    const facebook = values.facebook.trim();
+    const instagram = values.instagram.trim();
+    const sitioWeb = values.sitioWeb.trim();
     if (this.business) {
       payload.descripcion = descripcion || null;
       payload.direccion = direccion || null;
       payload.oculto = values.oculto;
+      payload.telefono = telefono || null;
+      payload.whatsapp = whatsapp || null;
+      payload.facebook = facebook || null;
+      payload.instagram = instagram || null;
+      payload.sitioWeb = sitioWeb || null;
     } else {
       if (descripcion) payload.descripcion = descripcion;
       if (direccion) payload.direccion = direccion;
+      if (telefono) payload.telefono = telefono;
+      if (whatsapp) payload.whatsapp = whatsapp;
+      if (facebook) payload.facebook = facebook;
+      if (instagram) payload.instagram = instagram;
+      if (sitioWeb) payload.sitioWeb = sitioWeb;
     }
 
     this.errorMessage.set('');
