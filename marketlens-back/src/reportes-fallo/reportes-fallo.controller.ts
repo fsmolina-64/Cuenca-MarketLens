@@ -46,7 +46,7 @@ export class ReportesFalloController {
 
   @Delete(':id')
   @Roles(Rol.ADMIN)
-  remove(@Param('id') id: string) {
-    return this.reportesFalloService.remove(id);
+  remove(@Param('id') id: string, @Req() req: UsuarioRequest) {
+    return this.reportesFalloService.remove(id, req.user.id);
   }
 }
