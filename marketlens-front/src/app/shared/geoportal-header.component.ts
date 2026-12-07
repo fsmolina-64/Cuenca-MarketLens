@@ -42,7 +42,43 @@ import { NotificacionesService } from './notificaciones.service';
             />
           }
         </div>
-        <button class="logout-button" type="button" (click)="logout()">Cerrar sesión</button>
+        <div class="settings-wrap">
+          <button
+            class="icon-button"
+            type="button"
+            aria-label="Configuración"
+            aria-haspopup="true"
+            [attr.aria-expanded]="settingsOpen()"
+            (click)="toggleSettings()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
+          </button>
+          @if (settingsOpen()) {
+            <div class="settings-dropdown" role="menu">
+              <button type="button" role="menuitem" class="dropdown-item danger" (click)="logout()">
+                <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                Cerrar sesión
+              </button>
+              <button type="button" role="menuitem" class="dropdown-item" (click)="openReportModal()">
+                <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+                Reportar un fallo
+              </button>
+              <a role="menuitem" class="dropdown-item" routerLink="/terminos" (click)="closeSettings()">
+                <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5" /></svg>
+                Términos y condiciones
+              </a>
+              <a role="menuitem" class="dropdown-item" routerLink="/contacto" (click)="closeSettings()">
+                <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                Equipo y contacto
+              </a>
+              <div class="dropdown-item language-item" role="menuitem">
+                <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z" /></svg>
+                <span>Idioma</span>
+                <span class="language-value">Español ▾</span>
+              </div>
+            </div>
+          }
+        </div>
       </div>
     </header>
     @if (selectedBusinessId(); as businessId) {
@@ -71,7 +107,7 @@ import { NotificacionesService } from './notificaciones.service';
     .platform-name span { color: #5b5f66; font-size: 10px; }
     .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
     .role-label { padding: 5px 9px; border: 1px solid #e7e1d3; border-radius: 20px; color: #14253b; font-size: 11px; }
-    .icon-button, .logout-button {
+    .icon-button {
       border: 1px solid #d6d1c5;
       border-radius: 4px;
       background: #faf9f6;
@@ -79,11 +115,19 @@ import { NotificacionesService } from './notificaciones.service';
       cursor: pointer;
     }
     .notification-wrap { position: relative; display: flex; }
+    .settings-wrap { position: relative; display: flex; }
     .icon-button { position: relative; width: 34px; height: 34px; display: grid; place-items: center; }
     .icon-button svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     .notification-badge { position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; display: grid; place-items: center; padding: 0 3px; border: 1px solid #faf9f6; border-radius: 9px; background: #b83232; color: #fff; font-size: 8px; font-weight: 700; line-height: 1; }
-    .logout-button { min-height: 34px; padding: 0 10px; font-size: 11px; }
-    .logout-button:hover, .icon-button:hover { background: #e7e1d3; }
+    .icon-button:hover { background: #e7e1d3; }
+    .settings-dropdown { position: absolute; z-index: 1200; top: calc(100% + 8px); right: 0; width: 220px; padding: 6px; border: 1px solid #e7e1d3; border-radius: 8px; background: #faf9f6; box-shadow: 0 12px 32px rgba(20,37,59,.18); }
+    .dropdown-item { display: flex; width: 100%; align-items: center; gap: 9px; padding: 9px 10px; border: 0; border-radius: 5px; background: none; color: #1c1c1c; font-size: 12px; text-decoration: none; text-align: left; cursor: pointer; }
+    .dropdown-item:hover { background: #f1eee7; }
+    .dropdown-item.danger { color: #a7463e; }
+    .item-icon { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .language-item { justify-content: space-between; cursor: default; }
+    .language-item:hover { background: none; }
+    .language-value { margin-left: auto; color: #5b5f66; font-size: 11px; }
     @media (min-width: 375px) {
       .geoportal-header { gap: 16px; padding-inline: 20px; }
       .brand { width: 58px; }
@@ -102,7 +146,7 @@ import { NotificacionesService } from './notificaciones.service';
       .header-actions { gap: 4px; }
       .role-label { padding: 4px 5px; font-size: 9px; white-space: nowrap; }
       .icon-button { width: 29px; height: 32px; }
-      .logout-button { padding-inline: 6px; font-size: 9px; white-space: nowrap; }
+      .settings-dropdown { width: 200px; right: -6px; }
     }
   `],
 })
@@ -113,6 +157,8 @@ export class GeoportalHeaderComponent implements OnInit, OnDestroy {
   readonly roleLabel = signal(this.readRole());
   readonly unreadCount = toSignal(this.notificaciones.noLeidasCount$, { initialValue: 0 });
   readonly notificationsOpen = signal(false);
+  readonly settingsOpen = signal(false);
+  readonly reportModalOpen = signal(false);
   readonly selectedBusinessId = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -126,6 +172,20 @@ export class GeoportalHeaderComponent implements OnInit, OnDestroy {
   @HostListener('document:keydown.escape')
   closeNotificationsOnEscape(): void {
     if (this.notificationsOpen()) this.closeNotifications();
+    if (this.settingsOpen()) this.closeSettings();
+  }
+
+  toggleSettings(): void {
+    this.settingsOpen.update((open) => !open);
+  }
+
+  closeSettings(): void {
+    this.settingsOpen.set(false);
+  }
+
+  openReportModal(): void {
+    this.closeSettings();
+    this.reportModalOpen.set(true);
   }
 
   toggleNotifications(): void {
@@ -151,6 +211,7 @@ export class GeoportalHeaderComponent implements OnInit, OnDestroy {
     localStorage.removeItem('marketlens_usuario');
     this.notificaciones.clear();
     this.notificationsOpen.set(false);
+    this.closeSettings();
     this.selectedBusinessId.set(null);
     void this.router.navigate(['/login']);
   }

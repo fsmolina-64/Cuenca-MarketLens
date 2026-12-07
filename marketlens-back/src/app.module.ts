@@ -19,6 +19,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { CategoriasModule } from './categorias/categorias.module';
 import { ResenasModule } from './resenas/resenas.module';
 import { NegocioFotosModule } from './negocio-fotos/negocio-fotos.module';
+import { ReportesFalloModule } from './reportes-fallo/reportes-fallo.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { NegocioFotosModule } from './negocio-fotos/negocio-fotos.module';
     CategoriasModule,
     ResenasModule,
     NegocioFotosModule,
+    ReportesFalloModule,
     AuthModule,
     NegocioModule,
     BrechasModule,

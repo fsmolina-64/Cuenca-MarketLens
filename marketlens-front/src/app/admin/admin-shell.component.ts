@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -52,7 +52,36 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
             @if (username()) { <strong>{{ username() }}</strong> } @else if (profileLoading()) { <strong>Cargando cuenta…</strong> } @else { <strong>Cuenta admin</strong> }
             <small>Administrador</small>
           </span>
-          <button type="button" class="logout" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="logout()">↪</button>
+          <div class="settings-wrap">
+            <button type="button" class="settings-button" aria-label="Configuración" aria-haspopup="true" [attr.aria-expanded]="settingsOpen()" (click)="toggleSettings()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
+            </button>
+            @if (settingsOpen()) {
+              <div class="settings-dropdown" role="menu">
+                <button type="button" role="menuitem" class="dropdown-item danger" (click)="logout()">
+                  <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                  Cerrar sesión
+                </button>
+                <button type="button" role="menuitem" class="dropdown-item" (click)="openReportModal()">
+                  <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+                  Reportar un fallo
+                </button>
+                <a role="menuitem" class="dropdown-item" routerLink="/terminos" (click)="closeSettings()">
+                  <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5" /></svg>
+                  Términos y condiciones
+                </a>
+                <a role="menuitem" class="dropdown-item" routerLink="/contacto" (click)="closeSettings()">
+                  <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                  Equipo y contacto
+                </a>
+                <div class="dropdown-item language-item" role="menuitem">
+                  <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z" /></svg>
+                  <span>Idioma</span>
+                  <span class="language-value">Español ▾</span>
+                </div>
+              </div>
+            }
+          </div>
         </div>
       </aside>
 
@@ -115,8 +144,18 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
     .account-copy { flex: 1; }
     .account-copy strong { overflow: hidden; color: #faf9f6; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
     .account-copy small { color: #9eacbb; font-size: 9px; }
-    .logout { width: 30px; height: 30px; border: 0; border-radius: 3px; background: transparent; color: #c2ccd6; cursor: pointer; font-size: 19px; }
-    .logout:hover { background: rgba(250,249,246,.1); color: #fff; }
+    .settings-wrap { position: relative; display: flex; flex: 0 0 auto; }
+    .settings-button { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid rgba(250,249,246,.16); border-radius: 4px; background: transparent; color: #c2ccd6; cursor: pointer; }
+    .settings-button:hover, .settings-button[aria-expanded="true"] { background: rgba(250,249,246,.11); color: #fff; }
+    .settings-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .settings-dropdown { position: absolute; z-index: 1500; right: 0; bottom: calc(100% + 8px); width: 220px; padding: 6px; border: 1px solid #e7e1d3; border-radius: 8px; background: #faf9f6; box-shadow: 0 12px 32px rgba(20,37,59,.18); }
+    .dropdown-item { display: flex; width: 100%; align-items: center; gap: 9px; padding: 9px 10px; border: 0; border-radius: 5px; background: none; color: #1c1c1c; font: 400 12px Inter, sans-serif; text-decoration: none; text-align: left; cursor: pointer; }
+    .dropdown-item:hover { background: #f1eee7; }
+    .dropdown-item.danger { color: #a7463e; }
+    .item-icon { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .language-item { justify-content: space-between; cursor: default; }
+    .language-item:hover { background: none; }
+    .language-value { margin-left: auto; color: #5b5f66; font-size: 11px; }
     .main-column { min-height: 100dvh; margin-left: 248px; }
     .topbar { position: sticky; z-index: 1000; top: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 30px; border-bottom: 1px solid #e6e3dc; background: #faf9f6; }
     .breadcrumb { display: flex; align-items: center; gap: 11px; color: #7a7d80; font-size: 11px; }
@@ -169,6 +208,8 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   readonly profileError = signal('');
   readonly menuOpen = signal(false);
   readonly notificationsOpen = signal(false);
+  readonly settingsOpen = signal(false);
+  readonly reportModalOpen = signal(false);
   readonly selectedBusinessId = signal<string | null>(null);
 
   currentSection(): string {
@@ -207,6 +248,25 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     return name ? name.slice(0, 2).toLocaleUpperCase('es-EC') : 'AD';
   }
 
+  @HostListener('document:keydown.escape')
+  closeSettingsOnEscape(): void {
+    if (this.settingsOpen()) this.closeSettings();
+    if (this.notificationsOpen()) this.notificationsOpen.set(false);
+  }
+
+  toggleSettings(): void {
+    this.settingsOpen.update((open) => !open);
+  }
+
+  closeSettings(): void {
+    this.settingsOpen.set(false);
+  }
+
+  openReportModal(): void {
+    this.closeSettings();
+    this.reportModalOpen.set(true);
+  }
+
   toggleNotifications(): void {
     this.notificationsOpen.update((open) => !open);
     if (this.notificationsOpen()) this.notifications.refresh();
@@ -230,6 +290,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     localStorage.removeItem('marketlens_usuario');
     this.notifications.clear();
     this.notificationsOpen.set(false);
+    this.closeSettings();
     void this.router.navigateByUrl('/admin/login');
   }
 }

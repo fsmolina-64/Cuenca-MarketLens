@@ -136,8 +136,38 @@ export class AuthService {
   }
 
   async updateMe(id: string, dto: UpdateMeDto) {
+    // PASO 1 — Trae el registro actual del usuario, antes de construir nada.
+    const usuarioActual = await this.prisma.usuario.findUnique({
+      where: { id },
+      select: { username: true, usernameUpdatedAt: true },
+    });
+    if (!usuarioActual) {
+      throw new NotFoundException('El usuario no existe.');
+    }
+
+    // PASO 2 — Determina si el username REALMENTE cambia.
+    const cambiaUsername = dto.username !== undefined
+      && dto.username !== usuarioActual.username;
+
+    // PASO 3 — Valida el cooldown ANTES de armar el objeto de actualización.
+    if (cambiaUsername && usuarioActual.usernameUpdatedAt !== null) {
+      const ahora = Date.now();
+      const ultimoCambio = usuarioActual.usernameUpdatedAt.getTime();
+      const horasRestantes = Math.ceil((48 * 60 * 60 * 1000 - (ahora - ultimoCambio)) / (60 * 60 * 1000));
+      if (horasRestantes > 0) {
+        const unidad = horasRestantes === 1 ? 'hora' : 'horas';
+        throw new BadRequestException(
+          `Debes esperar 48 horas entre cambios de nombre de usuario. Podrás cambiarlo de nuevo en ${horasRestantes} ${unidad}.`,
+        );
+      }
+    }
+
+    // PASO 4 — Construye el objeto data. username solo se agrega si cambiaUsername es true.
     const data: Prisma.UsuarioUpdateInput = {};
-    if (dto.username !== undefined) data.username = dto.username;
+    if (cambiaUsername) {
+      data.username = dto.username;
+      data.usernameUpdatedAt = new Date();
+    }
     if (dto.email !== undefined) data.email = dto.email;
     if (dto.fotoPerfil !== undefined) data.fotoPerfil = dto.fotoPerfil;
 
@@ -150,7 +180,7 @@ export class AuthService {
         id: { not: id },
         OR: [
           ...(dto.email !== undefined ? [{ email: dto.email }] : []),
-          ...(dto.username !== undefined ? [{ username: dto.username }] : []),
+          ...(cambiaUsername ? [{ username: dto.username }] : []),
         ],
       },
       select: { email: true, username: true },

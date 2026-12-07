@@ -22,6 +22,18 @@ enum FuenteDato {
   OSM
 }
 
+enum TipoFallo {
+  ERROR_DATOS
+  FALLA_TECNICA
+  PROBLEMA_DISENO
+  OTRO
+}
+
+enum EstadoReporte {
+  PENDIENTE
+  RESUELTO
+}
+
 // ------------------------------------------------------------------
 // USUARIOS
 // ------------------------------------------------------------------
@@ -31,6 +43,7 @@ model Usuario {
   email        String   @unique
   passwordHash String
   username     String   @unique
+  usernameUpdatedAt DateTime?
   fotoPerfil   String?
   rol          Rol      @default(USUARIO)
   activo       Boolean  @default(true)
@@ -44,6 +57,7 @@ model Usuario {
   auditorias       AuditLog[]           @relation("AccionesAdmin")
   resetTokens      PasswordResetToken[]
   resenas          Resena[]
+  reportesFallo    ReporteFallo[]
 
   @@map("usuarios")
 }
@@ -207,6 +221,19 @@ model Notificacion {
 
   @@index([usuarioId, leido])
   @@map("notificaciones")
+}
+model ReporteFallo {
+  id          String        @id @default(cuid())
+  usuarioId   String
+  usuario     Usuario       @relation(fields: [usuarioId], references: [id])
+  tipo        TipoFallo
+  descripcion String
+  estado      EstadoReporte @default(PENDIENTE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([estado])
+  @@map("reportes_fallo")
 }
 model Resena {
   id        String   @id @default(cuid())
