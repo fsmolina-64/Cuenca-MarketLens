@@ -10,6 +10,7 @@ import cuid from 'cuid';
 import { PrismaService } from '../prisma/prisma.service';
 import { QueryUsuarioDto } from './dto/query-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
+import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { AuditLogService, ACCION_AUDITORIA } from '../common/audit/audit-log.service';
 import { parse } from 'csv-parse/sync';
 import { stringify } from 'csv-stringify/sync';
@@ -20,6 +21,58 @@ export class UsuariosService {
     private readonly prisma: PrismaService,
     private readonly auditLogService: AuditLogService,
   ) {}
+
+  async create(dto: CreateUsuarioDto, adminId: string) {
+    const emailDuplicado = await this.prisma.usuario.findUnique({
+      where: { email: dto.email },
+    });
+    if (emailDuplicado) {
+      throw new ConflictException(`El email "${dto.email}" ya está en uso.`);
+    }
+
+    const usernameDuplicado = await this.prisma.usuario.findUnique({
+      where: { username: dto.username },
+    });
+    if (usernameDuplicado) {
+      throw new ConflictException(`El username "${dto.username}" ya está en uso.`);
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const id = cuid();
+    const rol = dto.rol ?? Rol.USUARIO;
+
+    return this.prisma.$transaction(async (tx) => {
+      const creado = await tx.usuario.create({
+        data: {
+          id,
+          email: dto.email,
+          username: dto.username,
+          passwordHash,
+          rol,
+        },
+        select: {
+          id: true,
+          email: true,
+          username: true,
+          rol: true,
+          activo: true,
+          fotoPerfil: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      await this.auditLogService.registrar(tx, {
+        adminId,
+        accion: ACCION_AUDITORIA.CREAR,
+        entidad: 'Usuario',
+        entidadId: id,
+        detalle: { email: dto.email, username: dto.username, rol },
+      });
+
+      return creado;
+    });
+  }
 
   async findAll(dto: QueryUsuarioDto) {
     const page = Math.max(dto.page ?? 1, 1);

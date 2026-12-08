@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { GeoService } from '../common/geo/geo.service';
 import { generarId } from '../common/id/id.util';
 import { AuditLogService, ACCION_AUDITORIA } from '../common/audit/audit-log.service';
+import { SupabaseStorageService } from '../common/supabase-storage/supabase-storage.service';
 import { CreateNegocioDto } from './dto/create-negocio.dto';
 import { UpdateNegocioDto } from './dto/update-negocio.dto';
 import { QueryNegocioDto } from './dto/query-negocio.dto';
@@ -27,6 +28,8 @@ interface NegocioRow {
   categoria_id?: string;
   categoria_nombre?: string;
   categoria_tipo?: string;
+  calificacion_promedio?: number | string;
+  total_resenas?: number | string;
 }
 
 interface CategoriaNegocio {
@@ -41,6 +44,7 @@ export class NegocioService {
     private readonly prisma: PrismaService,
     private readonly geoService: GeoService,
     private readonly auditLogService: AuditLogService,
+    private readonly storage: SupabaseStorageService,
   ) {}
 
   async create(dto: CreateNegocioDto, usuarioId: string) {
@@ -54,6 +58,28 @@ export class NegocioService {
       );
     }
 
+    if (!categoria.activo) {
+      throw new BadRequestException(
+        `La categoría "${categoria.nombre}" está oculta y no admite nuevos negocios.`,
+      );
+    }
+
+    let sugerencia: { id: string; usuarioId: string; nombre: string; estado: string } | null = null;
+    if (dto.sugerenciaId) {
+      sugerencia = await this.prisma.sugerenciaNegocio.findUnique({
+        where: { id: dto.sugerenciaId },
+        select: { id: true, usuarioId: true, nombre: true, estado: true },
+      });
+      if (!sugerencia) {
+        throw new BadRequestException(
+          `La sugerencia con id "${dto.sugerenciaId}" no existe.`,
+        );
+      }
+      if (sugerencia.estado !== 'PENDIENTE') {
+        throw new BadRequestException('Esta sugerencia ya fue procesada.');
+      }
+    }
+
     // 2. Coordenadas válidas (lanza 400 si no).
     this.geoService.validarCoordenadas(dto.lat, dto.lng);
 
@@ -65,20 +91,25 @@ export class NegocioService {
 
     const sql = Prisma.sql`
       INSERT INTO "negocios" (
-        "id", "nombre", "categoriaId", "descripcion", "ubicacion", "direccion", "creadoPorId", "updatedAt"
+        "id", "nombre", "categoriaId", "descripcion", "telefono", "whatsapp", "facebook", "instagram", "sitioWeb", "ubicacion", "direccion", "creadoPorId", "updatedAt"
       )
       VALUES (
         ${id},
         ${dto.nombre},
         ${dto.categoriaId},
         ${dto.descripcion ?? null},
+        ${dto.telefono ?? null},
+        ${dto.whatsapp ?? null},
+        ${dto.facebook ?? null},
+        ${dto.instagram ?? null},
+        ${dto.sitioWeb ?? null},
         ${punto},
         ${dto.direccion ?? null},
         ${usuarioId},
         now()
       )
       RETURNING
-        "id", "nombre", "categoriaId", "descripcion", "direccion", "oculto", "fuente",
+        "id", "nombre", "categoriaId", "descripcion", "telefono", "whatsapp", "facebook", "instagram", "sitioWeb", "direccion", "oculto", "fuente",
         "creadoPorId", "createdAt", "updatedAt",
         ${coords}
     `;
@@ -95,8 +126,23 @@ export class NegocioService {
         accion: ACCION_AUDITORIA.CREAR,
         entidad: 'Negocio',
         entidadId: insertado.id,
-        detalle: { nombre: insertado.nombre, categoriaId: insertado.categoriaId },
+        detalle: { nombre: insertado.nombre, categoriaId: insertado.categoriaId, sugerenciaId: dto.sugerenciaId ?? null },
       });
+
+      if (dto.sugerenciaId && sugerencia) {
+        await tx.sugerenciaNegocio.update({
+          where: { id: dto.sugerenciaId },
+          data: { estado: 'APROBADA', negocioCreadoId: insertado.id },
+        });
+        await tx.notificacion.create({
+          data: {
+            usuarioId: sugerencia.usuarioId,
+            negocioId: insertado.id,
+            mensaje: `Tu sugerencia de negocio "${sugerencia.nombre}" fue aceptada y ya está publicada.`,
+            tipo: 'sugerencia_aceptada',
+          },
+        });
+      }
 
       return insertado;
     });
@@ -169,9 +215,16 @@ export class NegocioService {
         n."id", n."nombre", n."descripcion", n."direccion", n."oculto", n."fuente",
         n."creadoPorId", n."createdAt", n."updatedAt",
         ${coords},
-        c."id" AS categoria_id, c."nombre" AS categoria_nombre, c."tipo" AS categoria_tipo
+        c."id" AS categoria_id, c."nombre" AS categoria_nombre, c."tipo" AS categoria_tipo,
+        n."telefono", n."whatsapp", n."facebook", n."instagram", n."sitioWeb",
+        r.calificacion_promedio, r.total_resenas
       FROM "negocios" n
       JOIN "categorias" c ON c."id" = n."categoriaId"
+      LEFT JOIN (
+        SELECT "negocioId", AVG("calificacion")::numeric(10,2) AS calificacion_promedio, COUNT(*) AS total_resenas
+        FROM "resenas"
+        GROUP BY "negocioId"
+      ) r ON r."negocioId" = n."id"
       ${whereSql}
       ${orderBySql}
       ${paginateSql}
@@ -207,7 +260,14 @@ export class NegocioService {
     if (row.oculto && rol !== Rol.ADMIN) {
       throw new NotFoundException(`El negocio con id "${id}" no existe.`);
     }
-    return this.mapearNegocio(row);
+
+    const fotos = await this.prisma.negocioFoto.findMany({
+      where: { negocioId: id },
+      select: { id: true, url: true, orden: true },
+      orderBy: { orden: 'asc' },
+    });
+
+    return this.mapearNegocio(row, undefined, fotos);
   }
 
   async update(id: string, dto: UpdateNegocioDto, usuarioId: string) {
@@ -225,6 +285,11 @@ export class NegocioService {
       if (!categoria) {
         throw new BadRequestException(
           `La categoría con id "${dto.categoriaId}" no existe.`,
+        );
+      }
+      if (!categoria.activo) {
+        throw new BadRequestException(
+          `La categoría "${categoria.nombre}" está oculta y no admite nuevos negocios.`,
         );
       }
     }
@@ -253,6 +318,11 @@ export class NegocioService {
     if (dto.categoriaId !== undefined) agregar('categoriaId', dto.categoriaId);
     if (dto.descripcion !== undefined) agregar('descripcion', dto.descripcion ?? null);
     if (dto.direccion !== undefined) agregar('direccion', dto.direccion ?? null);
+    if (dto.telefono !== undefined) agregar('telefono', dto.telefono ?? null);
+    if (dto.whatsapp !== undefined) agregar('whatsapp', dto.whatsapp ?? null);
+    if (dto.facebook !== undefined) agregar('facebook', dto.facebook ?? null);
+    if (dto.instagram !== undefined) agregar('instagram', dto.instagram ?? null);
+    if (dto.sitioWeb !== undefined) agregar('sitioWeb', dto.sitioWeb ?? null);
     if (dto.oculto !== undefined) agregar('oculto', dto.oculto);
     if (punto) {
       sets.push(Prisma.sql`"ubicacion" = ${punto}`);
@@ -272,7 +342,7 @@ export class NegocioService {
       SET ${Prisma.join(sets, ', ')}
       WHERE "id" = ${id}
       RETURNING
-        "id", "nombre", "categoriaId", "descripcion", "direccion", "oculto", "fuente",
+        "id", "nombre", "categoriaId", "descripcion", "telefono", "whatsapp", "facebook", "instagram", "sitioWeb", "direccion", "oculto", "fuente",
         "creadoPorId", "createdAt", "updatedAt",
         ${coords}
     `;
@@ -315,6 +385,16 @@ export class NegocioService {
       throw new NotFoundException(`El negocio con id "${id}" no existe.`);
     }
 
+    // Borrar archivos reales de Supabase Storage antes de eliminar el negocio.
+    // La cascada de Prisma solo borra las filas de la DB, nunca los archivos en Storage.
+    const fotos = await this.prisma.negocioFoto.findMany({
+      where: { negocioId: id },
+      select: { storagePath: true },
+    });
+    await Promise.all(
+      fotos.map((foto) => this.storage.eliminar(foto.storagePath)),
+    );
+
     await this.prisma.$transaction(async (tx) => {
       await tx.negocio.delete({ where: { id } });
 
@@ -339,9 +419,16 @@ export class NegocioService {
         n."id", n."nombre", n."descripcion", n."direccion", n."oculto", n."fuente",
         n."creadoPorId", n."createdAt", n."updatedAt",
         ${coords},
-        c."id" AS categoria_id, c."nombre" AS categoria_nombre, c."tipo" AS categoria_tipo
+        c."id" AS categoria_id, c."nombre" AS categoria_nombre, c."tipo" AS categoria_tipo,
+        n."telefono", n."whatsapp", n."facebook", n."instagram", n."sitioWeb",
+        r.calificacion_promedio, r.total_resenas
       FROM "negocios" n
       JOIN "categorias" c ON c."id" = n."categoriaId"
+      LEFT JOIN (
+        SELECT "negocioId", AVG("calificacion")::numeric(10,2) AS calificacion_promedio, COUNT(*) AS total_resenas
+        FROM "resenas"
+        GROUP BY "negocioId"
+      ) r ON r."negocioId" = n."id"
       WHERE n."id" = ${id}
     `;
     const rows: any[] = await this.prisma.$queryRaw(sql);
@@ -351,6 +438,7 @@ export class NegocioService {
   private mapearNegocio(
     row: any,
     categoria?: CategoriaNegocio,
+    fotos?: { id: string; url: string; orden: number }[],
   ) {
     const cat = categoria ?? {
       id: row.categoria_id ?? row.categoriaId,
@@ -367,6 +455,11 @@ export class NegocioService {
         tipo: cat.tipo,
       },
       descripcion: row.descripcion,
+      telefono: row.telefono,
+      whatsapp: row.whatsapp,
+      facebook: row.facebook,
+      instagram: row.instagram,
+      sitioWeb: row.sitioWeb,
       lat: Number(row.lat),
       lng: Number(row.lng),
       direccion: row.direccion,
@@ -375,6 +468,11 @@ export class NegocioService {
       creadoPorId: row.creadoPorId,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      calificacionPromedio: row.calificacion_promedio
+        ? Math.round(Number(row.calificacion_promedio) * 10) / 10
+        : null,
+      totalResenas: Number(row.total_resenas ?? 0),
+      fotos: fotos ?? [],
     };
   }
 }

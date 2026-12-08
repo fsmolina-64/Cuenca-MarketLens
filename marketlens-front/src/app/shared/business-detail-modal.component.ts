@@ -134,6 +134,10 @@ export class BusinessDetailModalComponent implements OnInit, OnDestroy {
     return source === 'OSM' ? 'OpenStreetMap' : 'Verificado en campo';
   }
 
+  shortLink(url: string): string {
+    return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  }
+
   coordinates(business: Negocio): string {
     return `${business.lat.toFixed(5)}, ${business.lng.toFixed(5)}`;
   }

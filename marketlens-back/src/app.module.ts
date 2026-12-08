@@ -17,6 +17,10 @@ import { AuditoriaModule } from './auditoria/auditoria.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { CategoriasModule } from './categorias/categorias.module';
+import { ResenasModule } from './resenas/resenas.module';
+import { NegocioFotosModule } from './negocio-fotos/negocio-fotos.module';
+import { ReportesFalloModule } from './reportes-fallo/reportes-fallo.module';
+import { SugerenciasNegocioModule } from './sugerencias-negocio/sugerencias-negocio.module';
 
 @Module({
   imports: [
@@ -25,6 +29,10 @@ import { CategoriasModule } from './categorias/categorias.module';
     }),
     PrismaModule,
     CategoriasModule,
+    ResenasModule,
+    NegocioFotosModule,
+    ReportesFalloModule,
+    SugerenciasNegocioModule,
     AuthModule,
     NegocioModule,
     BrechasModule,

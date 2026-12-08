@@ -22,6 +22,8 @@
 .category-badge, .source-badge { display: inline-flex; align-items: center; min-height: 23px; padding: 4px 8px; border-radius: 4px; background: #e7e1d3; color: #14253b; font-size: 9px; font-weight: 600; }
 .source-badge { border: 1px solid #d5e4d9; background: #f0f7f1; color: #356044; }
 .source-badge.osm { border-color: #d7dce2; background: #f0f2f4; color: #5b5f66; }
+.rating-badge { display: inline-flex; align-items: center; gap: 4px; min-height: 23px; padding: 4px 8px; border-radius: 4px; background: #e7e1d3; color: #14253b; font-size: 9px; font-weight: 600; }
+.rating-icon { width: 11px; height: 11px; fill: #14253b; stroke: none; }
 .modal-content h1 { margin: 0 0 12px; color: #1c1c1c; font: 600 22px/1.25 'IBM Plex Sans', sans-serif; overflow-wrap: anywhere; }
 .description { margin: 0 0 16px; color: #5b5f66; font-size: 12px; line-height: 1.65; white-space: pre-line; }
 .location-card { display: flex; align-items: center; gap: 10px; margin-top: 15px; padding: 12px; border-radius: 7px; background: #f0efeb; }
@@ -31,6 +33,12 @@
 .location-copy span { color: #5b5f66; font-size: 9px; font-variant-numeric: tabular-nums; }
 .map-button { flex: 0 0 auto; min-height: 30px; padding: 0 9px; border: 1px solid #d9d6ce; border-radius: 4px; background: #faf9f6; color: #14253b; font-size: 9px; font-weight: 600; cursor: pointer; }
 .map-button:hover { border-color: #14253b; }
+.contact-card { margin-top: 15px; padding: 12px; border-radius: 7px; background: #f0efeb; }
+.contact-heading { margin: 0 0 10px; color: #1c1c1c; font: 600 11px 'IBM Plex Sans', sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+.contact-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; color: #30404f; font-size: 11px; text-decoration: none; overflow-wrap: anywhere; }
+.contact-row:not(:last-child) { border-bottom: 1px solid #e3e1da; }
+a.contact-row:hover { color: #14253b; }
+.contact-icon { flex: 0 0 auto; width: 17px; height: 17px; fill: none; stroke: #14253b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .analysis-button { width: 100%; min-height: 42px; margin-top: 16px; border: 0; border-radius: 5px; background: #14253b; color: #faf9f6; font-size: 11px; font-weight: 600; cursor: pointer; }
 .analysis-button:hover:not(:disabled) { background: #243b58; }
 .analysis-button:disabled { opacity: .7; cursor: wait; }

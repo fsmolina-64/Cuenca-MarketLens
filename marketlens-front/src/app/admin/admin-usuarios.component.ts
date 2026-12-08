@@ -11,6 +11,7 @@ import {
   UsuariosService,
 } from './usuarios.service';
 import { UsuarioEditModalComponent } from './usuario-edit-modal.component';
+import { UsuarioCreateModalComponent } from './usuario-create-modal.component';
 
 type RolFiltro = '' | RolUsuario;
 type EstadoFiltro = '' | 'true' | 'false';
@@ -18,7 +19,7 @@ type EstadoFiltro = '' | 'true' | 'false';
 @Component({
   selector: 'app-admin-usuarios',
   standalone: true,
-  imports: [UsuarioEditModalComponent],
+  imports: [UsuarioEditModalComponent, UsuarioCreateModalComponent],
   template: `
     <section class="page-heading">
       <div>
@@ -27,6 +28,9 @@ type EstadoFiltro = '' | 'true' | 'false';
         <p>Gestión de cuentas, roles y accesos <span class="count-divider">·</span> <strong>{{ total() }} usuarios registrados</strong></p>
       </div>
       <div class="heading-actions">
+        <button class="primary-button" type="button" (click)="creatingUser.set(true)">
+          <span aria-hidden="true">+</span>Crear usuario
+        </button>
         <button class="secondary-button" type="button" (click)="exportCsv()" [disabled]="exporting()">
           <span aria-hidden="true">↓</span>{{ exporting() ? 'Exportando…' : 'Exportar CSV' }}
         </button>
@@ -137,6 +141,12 @@ type EstadoFiltro = '' | 'true' | 'false';
         [user]="editingUser()!"
         (closed)="editingUser.set(null)"
         (saved)="onUserSaved($event)"
+      />
+    }
+    @if (creatingUser()) {
+      <app-usuario-create-modal
+        (closed)="creatingUser.set(false)"
+        (saved)="onUserCreated($event)"
       />
     }
 
@@ -310,6 +320,7 @@ export class AdminUsuariosComponent implements OnInit, OnDestroy {
   readonly search = signal('');
   readonly pendingUsers = signal<Set<string>>(new Set());
   readonly editingUser = signal<UsuarioAdmin | null>(null);
+  readonly creatingUser = signal(false);
   readonly pageError = signal('');
   readonly pageSuccess = signal('');
   readonly exporting = signal(false);
@@ -421,6 +432,12 @@ export class AdminUsuariosComponent implements OnInit, OnDestroy {
     this.mergeUser(updated);
     this.editingUser.set(null);
     this.pageSuccess.set('Los cambios del usuario se guardaron correctamente.');
+    this.loadUsers();
+  }
+
+  onUserCreated(created: UsuarioAdmin): void {
+    this.creatingUser.set(false);
+    this.pageSuccess.set(`Usuario "${created.username}" creado correctamente.`);
     this.loadUsers();
   }
 

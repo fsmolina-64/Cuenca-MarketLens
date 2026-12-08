@@ -1,4 +1,4 @@
-import { IsDefined, IsLatitude, IsLongitude, IsOptional, IsString } from 'class-validator';
+import { IsDefined, IsLatitude, IsLongitude, IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
 
 export class CreateNegocioDto {
   @IsString()
@@ -22,4 +22,33 @@ export class CreateNegocioDto {
   @IsString()
   @IsOptional()
   direccion?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(20)
+  telefono?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(20)
+  whatsapp?: string;
+
+  @IsUrl({}, { message: 'facebook debe ser una URL válida (ej. https://facebook.com/...).' })
+  @IsOptional()
+  @MaxLength(255)
+  facebook?: string;
+
+  @IsUrl({}, { message: 'instagram debe ser una URL válida (ej. https://instagram.com/...).' })
+  @IsOptional()
+  @MaxLength(255)
+  instagram?: string;
+
+  @IsUrl({}, { message: 'sitioWeb debe ser una URL válida (ej. https://...).' })
+  @IsOptional()
+  @MaxLength(255)
+  sitioWeb?: string;
+
+  @IsString()
+  @IsOptional()
+  sugerenciaId?: string;
 }
