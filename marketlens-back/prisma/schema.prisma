@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum Rol {
@@ -34,6 +35,12 @@ enum EstadoReporte {
   RESUELTO
 }
 
+enum EstadoSugerencia {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+}
+
 // ------------------------------------------------------------------
 // USUARIOS
 // ------------------------------------------------------------------
@@ -58,6 +65,7 @@ model Usuario {
   resetTokens      PasswordResetToken[]
   resenas          Resena[]
   reportesFallo    ReporteFallo[]
+  sugerencias      SugerenciaNegocio[]
 
   @@map("usuarios")
 }
@@ -87,6 +95,7 @@ model Categoria {
   activo Boolean     @default(true)
 
   negocios Negocio[]
+  sugerencias SugerenciaNegocio[]
 
   @@map("categorias")
 }
@@ -117,6 +126,7 @@ model Negocio {
   favoritos      FavoritoNegocio[]
   notificaciones Notificacion[]
   resenas        Resena[]
+  sugerenciaOrigen SugerenciaNegocio?
 
   @@index([categoriaId])
   @@map("negocios")
@@ -234,6 +244,26 @@ model ReporteFallo {
 
   @@index([estado])
   @@map("reportes_fallo")
+}
+
+model SugerenciaNegocio {
+  id              String           @id @default(cuid())
+  usuarioId       String
+  usuario         Usuario          @relation(fields: [usuarioId], references: [id])
+  nombre          String
+  categoriaId     String
+  categoria       Categoria        @relation(fields: [categoriaId], references: [id])
+  lat             Float
+  lng             Float
+  estado          EstadoSugerencia @default(PENDIENTE)
+  motivoRechazo   String?
+  negocioCreadoId String?          @unique
+  negocioCreado   Negocio?         @relation(fields: [negocioCreadoId], references: [id])
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([estado])
+  @@map("sugerencias_negocio")
 }
 model Resena {
   id        String   @id @default(cuid())

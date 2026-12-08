@@ -47,4 +47,8 @@ export class CreateNegocioDto {
   @IsOptional()
   @MaxLength(255)
   sitioWeb?: string;
+
+  @IsString()
+  @IsOptional()
+  sugerenciaId?: string;
 }

@@ -64,6 +64,22 @@ export class NegocioService {
       );
     }
 
+    let sugerencia: { id: string; usuarioId: string; nombre: string; estado: string } | null = null;
+    if (dto.sugerenciaId) {
+      sugerencia = await this.prisma.sugerenciaNegocio.findUnique({
+        where: { id: dto.sugerenciaId },
+        select: { id: true, usuarioId: true, nombre: true, estado: true },
+      });
+      if (!sugerencia) {
+        throw new BadRequestException(
+          `La sugerencia con id "${dto.sugerenciaId}" no existe.`,
+        );
+      }
+      if (sugerencia.estado !== 'PENDIENTE') {
+        throw new BadRequestException('Esta sugerencia ya fue procesada.');
+      }
+    }
+
     // 2. Coordenadas válidas (lanza 400 si no).
     this.geoService.validarCoordenadas(dto.lat, dto.lng);
 
@@ -110,8 +126,23 @@ export class NegocioService {
         accion: ACCION_AUDITORIA.CREAR,
         entidad: 'Negocio',
         entidadId: insertado.id,
-        detalle: { nombre: insertado.nombre, categoriaId: insertado.categoriaId },
+        detalle: { nombre: insertado.nombre, categoriaId: insertado.categoriaId, sugerenciaId: dto.sugerenciaId ?? null },
       });
+
+      if (dto.sugerenciaId && sugerencia) {
+        await tx.sugerenciaNegocio.update({
+          where: { id: dto.sugerenciaId },
+          data: { estado: 'APROBADA', negocioCreadoId: insertado.id },
+        });
+        await tx.notificacion.create({
+          data: {
+            usuarioId: sugerencia.usuarioId,
+            negocioId: insertado.id,
+            mensaje: `Tu sugerencia de negocio "${sugerencia.nombre}" fue aceptada y ya está publicada.`,
+            tipo: 'sugerencia_aceptada',
+          },
+        });
+      }
 
       return insertado;
     });

@@ -5,11 +5,12 @@ import { IMAGES } from '../../assets/images/images.constants';
 import { BusinessDetailModalComponent } from './business-detail-modal.component';
 import { NotificationPanelComponent } from './notification-panel.component';
 import { NotificacionesService } from './notificaciones.service';
+import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
 
 @Component({
   selector: 'app-geoportal-header',
   standalone: true,
-  imports: [RouterLink, NotificationPanelComponent, BusinessDetailModalComponent],
+  imports: [RouterLink, NotificationPanelComponent, BusinessDetailModalComponent, ReportarFalloModalComponent],
   template: `
     <header class="geoportal-header">
       <a class="brand" routerLink="/" aria-label="Cuenca MarketLens, inicio">
@@ -85,6 +86,12 @@ import { NotificacionesService } from './notificaciones.service';
       <app-business-detail-modal
         [businessId]="businessId"
         (closed)="closeBusinessDetail()"
+      />
+    }
+    @if (reportModalOpen()) {
+      <app-reportar-fallo-modal
+        (closed)="reportModalOpen.set(false)"
+        (sent)="reportModalOpen.set(false)"
       />
     }
   `,

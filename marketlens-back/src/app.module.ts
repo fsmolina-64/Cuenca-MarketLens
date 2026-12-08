@@ -20,6 +20,7 @@ import { CategoriasModule } from './categorias/categorias.module';
 import { ResenasModule } from './resenas/resenas.module';
 import { NegocioFotosModule } from './negocio-fotos/negocio-fotos.module';
 import { ReportesFalloModule } from './reportes-fallo/reportes-fallo.module';
+import { SugerenciasNegocioModule } from './sugerencias-negocio/sugerencias-negocio.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { ReportesFalloModule } from './reportes-fallo/reportes-fallo.module';
     ResenasModule,
     NegocioFotosModule,
     ReportesFalloModule,
+    SugerenciasNegocioModule,
     AuthModule,
     NegocioModule,
     BrechasModule,

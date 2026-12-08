@@ -8,13 +8,14 @@ import { AuthService } from '../auth/auth.service';
 import { BusinessDetailModalComponent } from '../shared/business-detail-modal.component';
 import { NotificationPanelComponent } from '../shared/notification-panel.component';
 import { NotificacionesService } from '../shared/notificaciones.service';
+import { ReportarFalloModalComponent } from '../shared/reportar-fallo-modal.component';
 import { Negocio } from '../directorio/directorio.service';
 import { ConsultaPunto } from '../explorar/consulta-punto.service';
 
 @Component({
   selector: 'app-admin-shell',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, NotificationPanelComponent, BusinessDetailModalComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, NotificationPanelComponent, BusinessDetailModalComponent, ReportarFalloModalComponent],
   template: `
     <div class="admin-layout">
       <button class="mobile-menu-toggle" type="button" aria-label="Abrir menú" (click)="menuOpen.update(value => !value)">
@@ -37,6 +38,9 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
           </a>
           <a routerLink="/admin/categorias" routerLinkActive="active" (click)="menuOpen.set(false)">
             <span class="nav-icon">▤</span>Categorías
+          </a>
+          <a routerLink="/admin/reportes" routerLinkActive="active" (click)="menuOpen.set(false)">
+            <span class="nav-icon">⚑</span>Reportes de fallo
           </a>
           <a routerLink="/admin/usuarios" routerLinkActive="active" (click)="menuOpen.set(false)">
             <span class="nav-icon">♙</span>Usuarios
@@ -120,6 +124,12 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
         (closed)="selectedBusinessId.set(null)"
         (viewOnMap)="viewBusinessOnMap($event)"
         (analyzed)="viewAnalysis($event)"
+      />
+    }
+    @if (reportModalOpen()) {
+      <app-reportar-fallo-modal
+        (closed)="reportModalOpen.set(false)"
+        (sent)="reportModalOpen.set(false)"
       />
     }
   `,
@@ -215,6 +225,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   currentSection(): string {
     if (this.router.url.startsWith('/admin/usuarios')) return 'Usuarios';
     if (this.router.url.startsWith('/admin/categorias')) return 'Categorías';
+    if (this.router.url.startsWith('/admin/reportes')) return 'Reportes de fallo';
     if (this.router.url.startsWith('/admin/dashboard')) return 'Dashboard General';
     if (this.router.url.startsWith('/admin/auditoria')) return 'Auditoría';
     return 'Negocios';

@@ -19,6 +19,7 @@ import { Rol } from '@prisma/client';
 import { UsuariosService } from './usuarios.service';
 import { QueryUsuarioDto } from './dto/query-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
+import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 type UsuarioRequest = Request & { user: { id: string; rol: string } };
@@ -27,6 +28,11 @@ type UsuarioRequest = Request & { user: { id: string; rol: string } };
 @Controller('usuarios')
 export class UsuariosController {
   constructor(private readonly usuariosService: UsuariosService) {}
+
+  @Post()
+  create(@Body() dto: CreateUsuarioDto, @Req() req: UsuarioRequest) {
+    return this.usuariosService.create(dto, req.user.id);
+  }
 
   @Get()
   findAll(@Query() dto: QueryUsuarioDto) {

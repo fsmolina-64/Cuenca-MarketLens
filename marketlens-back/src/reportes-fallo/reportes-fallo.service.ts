@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Rol } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditLogService, ACCION_AUDITORIA } from '../common/audit/audit-log.service';
 import { CreateReporteFalloDto } from './dto/create-reporte-fallo.dto';
@@ -32,34 +33,50 @@ export class ReportesFalloService {
   ) {}
 
   async create(dto: CreateReporteFalloDto, usuarioId: string) {
-    const creada = await this.prisma.reporteFallo.create({
-      data: {
-        usuarioId,
-        tipo: dto.tipo,
-        descripcion: dto.descripcion,
-      },
-      select: {
-        id: true,
-        tipo: true,
-        descripcion: true,
-        estado: true,
-        createdAt: true,
-        updatedAt: true,
-        usuario: {
-          select: { id: true, username: true, rol: true },
+    return this.prisma.$transaction(async (tx) => {
+      const creada = await tx.reporteFallo.create({
+        data: {
+          usuarioId,
+          tipo: dto.tipo,
+          descripcion: dto.descripcion,
         },
-      },
-    });
+        select: {
+          id: true,
+          tipo: true,
+          descripcion: true,
+          estado: true,
+          createdAt: true,
+          updatedAt: true,
+          usuario: {
+            select: { id: true, username: true, rol: true },
+          },
+        },
+      });
 
-    await this.auditLogService.registrar(this.prisma, {
-      adminId: usuarioId,
-      accion: ACCION_AUDITORIA.CREAR,
-      entidad: 'ReporteFallo',
-      entidadId: creada.id,
-      detalle: { tipo: creada.tipo, estado: creada.estado },
-    });
+      const admins = await tx.usuario.findMany({
+        where: { rol: Rol.ADMIN, activo: true },
+        select: { id: true },
+      });
+      if (admins.length > 0) {
+        await tx.notificacion.createMany({
+          data: admins.map((admin) => ({
+            usuarioId: admin.id,
+            mensaje: 'Nuevo reporte de fallo recibido.',
+            tipo: 'REPORTE_FALLO',
+          })),
+        });
+      }
 
-    return creada;
+      await this.auditLogService.registrar(tx, {
+        adminId: usuarioId,
+        accion: ACCION_AUDITORIA.CREAR,
+        entidad: 'ReporteFallo',
+        entidadId: creada.id,
+        detalle: { tipo: creada.tipo, estado: creada.estado },
+      });
+
+      return creada;
+    });
   }
 
   async findAll(dto: QueryReporteFalloDto, rol: string) {
