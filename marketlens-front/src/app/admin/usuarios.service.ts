@@ -74,6 +74,10 @@ export class UsuariosService {
     return this.http.patch<UsuarioUpdateResponse>(`${this.url}/${encodeURIComponent(id)}`, datos);
   }
 
+  crearUsuario(payload: { email: string; username: string; password: string; rol?: RolUsuario }): Observable<UsuarioAdmin> {
+    return this.http.post<UsuarioAdmin>(this.url, payload);
+  }
+
   exportarCSV(): Observable<Blob> {
     return this.http.get(`${this.url}/csv-export`, { responseType: 'blob' });
   }
