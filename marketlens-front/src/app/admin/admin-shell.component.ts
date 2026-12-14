@@ -81,6 +81,10 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
                   <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5" /></svg>
                   Términos y condiciones
                 </button>
+                <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/alcance')">
+                  <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" /></svg>
+                  Alcance
+                </button>
                 <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/contacto')">
                   <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
                   Equipo y contacto
@@ -307,7 +311,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     localStorage.setItem('marketlens_admin_sidebar_collapsed', this.sidebarCollapsed() ? '1' : '0');
   }
 
-  openPublicPage(path: '/terminos' | '/contacto'): void {
+  openPublicPage(path: '/terminos' | '/alcance' | '/contacto'): void {
     sessionStorage.setItem('marketlens_return_url', this.router.url);
     this.closeSettings();
     void this.router.navigateByUrl(path);

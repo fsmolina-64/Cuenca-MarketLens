@@ -1,122 +1,185 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { IMAGES } from '../../assets/images/images.constants';
+import { AuthService } from '../auth/auth.service';
 import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
+import { NotificacionesService } from '../shared/notificaciones.service';
+import { ReportarFalloModalComponent } from '../shared/reportar-fallo-modal.component';
 
 @Component({
   selector: 'app-user-shell',
   standalone: true,
-  imports: [GeoportalHeaderComponent, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [GeoportalHeaderComponent, RouterLink, RouterLinkActive, RouterOutlet, ReportarFalloModalComponent],
   template: `
-    <app-geoportal-header />
+    <div class="shell-frame" [class.rail-expanded]="railExpanded()">
+      <app-geoportal-header />
 
-    <div class="user-layout" [class.rail-expanded]="railExpanded()">
-      <nav class="desktop-rail" aria-label="Navegación principal">
-        <a
-          class="nav-link"
-          routerLink="/explorar"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-          aria-label="Explorar"
-          data-tooltip="Explorar"
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
-            <path d="M9 3v15m6-12v15" />
-          </svg>
-          <span class="nav-label">Explorar</span>
-        </a>
-        <a
-          class="nav-link"
-          routerLink="/directorio"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-          aria-label="Directorio"
-          data-tooltip="Directorio"
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 10h18l-2-6H5l-2 6Z" />
-            <path d="M5 10v10h14V10M9 20v-6h6v6" />
-            <path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
-          </svg>
-          <span class="nav-label">Directorio</span>
-        </a>
-        <a
-          class="nav-link"
-          routerLink="/historial"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-          aria-label="Historial"
-          data-tooltip="Historial"
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-            <path d="M3 4v5h5" />
-          </svg>
-          <span class="nav-label">Historial</span>
-        </a>
-        <a
-          class="nav-link"
-          routerLink="/comparar"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-          aria-label="Comparar"
-          data-tooltip="Comparar"
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h15l-3-3m3 3-3 3" />
-            <path d="M20 17H5l3 3m-3-3 3-3" />
-          </svg>
-          <span class="nav-label">Comparar</span>
-        </a>
-        <a
-          class="nav-link"
-          routerLink="/perfil"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-          aria-label="Perfil"
-          data-tooltip="Perfil"
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21a8 8 0 0 1 16 0" />
-          </svg>
-          <span class="nav-label">Perfil</span>
-        </a>
-        @if (isAdmin()) {
-          <a
-            class="nav-link admin-back"
-            routerLink="/admin/dashboard"
-            aria-label="Volver como Administrador"
-            data-tooltip="Volver como Administrador"
-          >
-            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-            <span class="nav-label">Volver a Admin</span>
+      <div class="user-layout">
+        <aside class="desktop-rail" aria-label="Navegación principal">
+          <a class="brand" routerLink="/explorar" aria-label="Cuenca MarketLens, explorar">
+            <img [src]="images.logoPrincipal" alt="Cuenca MarketLens">
           </a>
-        }
-        <button
-          type="button"
-          class="rail-toggle"
-          (click)="toggleRail()"
-          [attr.aria-expanded]="railExpanded()"
-          [attr.aria-label]="railExpanded() ? 'Contraer menú lateral' : 'Expandir menú lateral'"
-          [title]="railExpanded() ? 'Contraer menú' : 'Expandir menú'"
-        >
-          <span aria-hidden="true">{{ railExpanded() ? '«' : '»' }}</span>
-          <span class="nav-label">{{ railExpanded() ? 'Contraer' : 'Expandir' }}</span>
-        </button>
-      </nav>
 
-      <div class="route-content">
-        <router-outlet />
+          <button
+            type="button"
+            class="rail-toggle"
+            (click)="toggleRail()"
+            [attr.aria-expanded]="railExpanded()"
+            [attr.aria-label]="railExpanded() ? 'Contraer menú lateral' : 'Expandir menú lateral'"
+            [title]="railExpanded() ? 'Contraer menú' : 'Expandir menú'"
+          >
+            <span aria-hidden="true">{{ railExpanded() ? '«' : '»' }}</span>
+          </button>
+
+          <nav class="rail-nav" aria-label="Navegación principal">
+            <span class="nav-caption">NAVEGACIÓN</span>
+            <a
+              class="nav-link"
+              routerLink="/explorar"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              aria-label="Explorar"
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
+                <path d="M9 3v15m6-12v15" />
+              </svg>
+              <span class="nav-label">Explorar</span>
+            </a>
+            <a
+              class="nav-link"
+              routerLink="/directorio"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              aria-label="Directorio"
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 10h18l-2-6H5l-2 6Z" />
+                <path d="M5 10v10h14V10M9 20v-6h6v6" />
+                <path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+              </svg>
+              <span class="nav-label">Directorio</span>
+            </a>
+            <a
+              class="nav-link"
+              routerLink="/historial"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              aria-label="Historial"
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+                <path d="M3 4v5h5" />
+              </svg>
+              <span class="nav-label">Historial</span>
+            </a>
+            <a
+              class="nav-link"
+              routerLink="/comparar"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              aria-label="Comparar"
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h15l-3-3m3 3-3 3" />
+                <path d="M20 17H5l3 3m-3-3 3-3" />
+              </svg>
+              <span class="nav-label">Comparar</span>
+            </a>
+            <a
+              class="nav-link"
+              routerLink="/perfil"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              aria-label="Perfil"
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 8 0 0 1 16 0" />
+              </svg>
+              <span class="nav-label">Perfil</span>
+            </a>
+            @if (isAdmin()) {
+              <span class="nav-caption">MODO ADMIN</span>
+              <a
+                class="nav-link admin-back"
+                routerLink="/admin/dashboard"
+                aria-label="Volver como Administrador"
+              >
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span class="nav-label">Volver a Admin</span>
+              </a>
+            }
+          </nav>
+
+          <div class="sidebar-footer">
+            <span class="account-avatar" aria-hidden="true">
+              @if (fotoPerfil()) {
+                <img [src]="fotoPerfil()" alt="">
+              } @else {
+                {{ initials() }}
+              }
+            </span>
+            <span class="account-copy">
+              <strong>{{ username() || 'Mi cuenta' }}</strong>
+              <small>{{ roleLabel() }}</small>
+            </span>
+            <div class="settings-wrap">
+              <button type="button" class="settings-button" aria-label="Configuración" aria-haspopup="true" [attr.aria-expanded]="settingsOpen()" (click)="toggleSettings()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
+              </button>
+              @if (settingsOpen()) {
+                <div class="settings-dropdown" role="menu">
+                  @if (isAdmin()) {
+                    <a role="menuitem" class="dropdown-item" routerLink="/admin/dashboard" (click)="closeSettings()">
+                      <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+                      Volver como Administrador
+                    </a>
+                  }
+                  <button type="button" role="menuitem" class="dropdown-item danger" (click)="logout()">
+                    <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                    Cerrar sesión
+                  </button>
+                  <button type="button" role="menuitem" class="dropdown-item" (click)="openReportModal()">
+                    <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+                    Reportar un fallo
+                  </button>
+                  <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/terminos')">
+                    <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5" /></svg>
+                    Términos y condiciones
+                  </button>
+                  <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/alcance')">
+                    <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" /></svg>
+                    Alcance
+                  </button>
+                  <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/contacto')">
+                    <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                    Equipo y contacto
+                  </button>
+                  <div class="dropdown-item language-item" role="menuitem">
+                    <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z" /></svg>
+                    <span>Idioma</span>
+                    <span class="language-value">Español ▾</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </aside>
+
+        <div class="route-content">
+          <router-outlet />
+        </div>
       </div>
     </div>
 
@@ -189,6 +252,13 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
         <span>Perfil</span>
       </a>
     </nav>
+
+    @if (reportModalOpen()) {
+      <app-reportar-fallo-modal
+        (closed)="reportModalOpen.set(false)"
+        (sent)="reportModalOpen.set(false)"
+      />
+    }
   `,
   styles: [`
     :host {
@@ -286,120 +356,114 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
     .tab-link.active .nav-icon { color: var(--beige); animation: icon-float 2.8s ease-in-out infinite; }
     .tab-link span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
 
+    /* ===== Web (>=768px): sidebar estilo admin — logo, flecha, rutas, (Volver a Admin), usuario + engranaje abajo ===== */
     @media (min-width: 768px) {
       :host { --user-header-height: 72px; }
+
+      .shell-frame app-geoportal-header { margin-left: 72px; transition: margin-left .22s ease; }
+      .shell-frame.rail-expanded app-geoportal-header { margin-left: 248px; }
 
       .user-layout { display: flex; }
 
       .desktop-rail {
         position: fixed;
         z-index: 1200;
-        top: var(--user-header-height);
-        bottom: 0;
-        left: 0;
+        inset: 0 auto 0 0;
+        width: 72px;
         display: flex;
-        width: 64px;
         flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        padding: 18px 9px;
-        border-right: 1px solid rgba(250, 249, 246, .1);
+        padding: 18px 10px 14px;
         background: var(--navy);
+        color: #faf9f6;
         box-shadow: 4px 0 18px rgba(20, 37, 59, .08);
+        transition: width .22s ease, padding .22s ease;
       }
+
+      .shell-frame.rail-expanded .desktop-rail { width: 248px; padding: 22px 15px 16px; }
+
+      .brand { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; color: inherit; text-decoration: none; }
+      .brand img { width: 44px; height: 44px; object-fit: contain; }
+      .shell-frame.rail-expanded .brand { justify-content: flex-start; padding-inline: 9px; }
+      .shell-frame.rail-expanded .brand img { width: auto; height: 40px; max-width: 180px; }
+
+      .rail-toggle {
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 10px 9px 0;
+        padding: 0;
+        border: 1px solid rgba(250, 249, 246, .18);
+        border-radius: 4px;
+        background: transparent;
+        color: #c2ccd6;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .rail-toggle:hover { background: rgba(250, 249, 246, .11); color: #fff; }
+
+      .rail-nav { display: grid; gap: 5px; margin-top: 28px; }
+      .nav-caption { display: none; padding: 0 12px 9px; color: #8d9db0; font-size: 9px; font-weight: 650; letter-spacing: .16em; }
+      .shell-frame.rail-expanded .nav-caption { display: block; }
 
       .nav-link {
-        position: relative;
-        display: grid;
-        width: 44px;
-        height: 44px;
-        flex: 0 0 44px;
-        place-items: center;
-        border-radius: 8px;
-        color: rgba(250, 249, 246, .72);
-        text-decoration: none;
-        transition: color .2s ease, background .2s ease, transform .2s ease;
-        animation: nav-arrive .42s both;
-      }
-
-      .nav-link:nth-child(2) { animation-delay: .035s; }
-      .nav-link:nth-child(3) { animation-delay: .07s; }
-      .nav-link:nth-child(4) { animation-delay: .105s; }
-      .nav-link:nth-child(5) { animation-delay: .14s; }
-
-      .nav-link::before {
-        position: absolute;
-        top: 10px;
-        bottom: 10px;
-        left: -9px;
-        width: 3px;
-        border-radius: 0 3px 3px 0;
-        background: var(--beige);
-        content: '';
-        transform: scaleY(.2);
-        opacity: 0;
-        transition: transform .22s ease, opacity .18s ease;
-      }
-
-      .nav-link::after {
-        position: absolute;
-        z-index: 2;
-        top: 50%;
-        left: calc(100% + 12px);
-        padding: 7px 9px;
-        border: 1px solid rgba(231, 225, 211, .2);
+        min-height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 0;
         border-radius: 4px;
-        background: #1c1c1c;
-        color: var(--bone);
-        content: attr(data-tooltip);
-        font-size: 10px;
-        line-height: 1;
-        white-space: nowrap;
-        pointer-events: none;
-        opacity: 0;
-        transform: translate(4px, -50%);
-        transition: opacity .16s ease, transform .16s ease;
+        color: #c2ccd6;
+        text-decoration: none;
+        transition: background .14s, color .14s;
       }
+      .nav-link:hover, .nav-link.active { background: rgba(250, 249, 246, .11); color: #fff; }
+      .nav-link.active { box-shadow: inset 2px 0 #e7e1d3; }
+      .nav-link .nav-icon { width: 20px; height: 20px; flex: 0 0 auto; }
+      .nav-link .nav-label { display: none; font-size: 12px; white-space: nowrap; }
+      .shell-frame.rail-expanded .nav-link { justify-content: flex-start; padding-inline: 12px; }
+      .shell-frame.rail-expanded .nav-link .nav-label { display: inline; }
 
-      .nav-link:hover { background: rgba(250, 249, 246, .09); color: var(--bone); transform: translateX(2px); }
-      .nav-link:hover::after, .nav-link:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
-      .nav-link.active { background: rgba(250, 249, 246, .12); color: var(--bone); }
-      .nav-link.active::before { opacity: 1; transform: scaleY(1); }
-      .nav-link.active .nav-icon { color: var(--beige); animation: icon-float 2.8s ease-in-out infinite; }
-      .nav-link .nav-icon { width: 22px; height: 22px; }
+      .sidebar-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        margin-top: auto;
+        padding: 14px 2px 0;
+        border-top: 1px solid rgba(250, 249, 246, .14);
+      }
+      .shell-frame.rail-expanded .sidebar-footer { justify-content: flex-start; padding: 15px 5px 0; }
+      .account-avatar { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #e7e1d3; color: #14253b; font: 600 11px 'IBM Plex Sans', sans-serif; }
+      .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .account-copy { display: none; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+      .shell-frame.rail-expanded .account-copy { display: flex; }
+      .account-copy strong { overflow: hidden; color: #faf9f6; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+      .account-copy small { color: #9eacbb; font-size: 9px; }
+
+      .settings-wrap { position: relative; display: flex; flex: 0 0 auto; }
+      .settings-button { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid rgba(250,249,246,.16); border-radius: 4px; background: transparent; color: #c2ccd6; cursor: pointer; }
+      .settings-button:hover, .settings-button[aria-expanded="true"] { background: rgba(250,249,246,.11); color: #fff; }
+      .settings-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .settings-dropdown { position: absolute; z-index: 1500; right: 0; bottom: calc(100% + 8px); width: 220px; padding: 6px; border: 1px solid #e7e1d3; border-radius: 8px; background: #faf9f6; box-shadow: 0 12px 32px rgba(20,37,59,.18); }
+      .shell-frame:not(.rail-expanded) .settings-dropdown { left: calc(100% + 12px); right: auto; bottom: 0; }
+      .dropdown-item { display: flex; width: 100%; align-items: center; gap: 9px; padding: 9px 10px; border: 0; border-radius: 5px; background: none; color: #1c1c1c; font: 400 12px Inter, sans-serif; text-decoration: none; text-align: left; cursor: pointer; }
+      .dropdown-item:hover { background: #f1eee7; }
+      .dropdown-item.danger { color: #a7463e; }
+      .item-icon { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .language-item { justify-content: space-between; cursor: default; }
+      .language-item:hover { background: none; }
+      .language-value { margin-left: auto; color: #5b5f66; font-size: 11px; }
 
       .route-content {
-        width: calc(100% - 64px);
-        margin-left: 64px;
+        width: calc(100% - 72px);
+        margin-left: 72px;
         padding-bottom: 0;
         transition: width .22s ease, margin-left .22s ease;
       }
-
-      .desktop-rail { transition: width .22s ease, padding .22s ease; }
-      .nav-link .nav-label { display: none; }
-      .rail-toggle {
-        width: 44px;
-        height: 44px;
-        flex: 0 0 44px;
-        display: grid;
-        place-items: center;
-        margin-top: auto;
-        border: 1px solid rgba(250, 249, 246, .18);
-        border-radius: 8px;
-        background: transparent;
-        color: rgba(250, 249, 246, .72);
-        font-size: 16px;
-        cursor: pointer;
-      }
-      .rail-toggle:hover { background: rgba(250, 249, 246, .09); color: var(--bone); }
-
-      .user-layout.rail-expanded .desktop-rail { width: 216px; padding: 18px 12px; }
-      .user-layout.rail-expanded .nav-link { width: 100%; justify-content: flex-start; gap: 11px; padding-inline: 12px; }
-      .user-layout.rail-expanded .nav-link .nav-label { display: inline; font-size: 12px; font-weight: 600; white-space: nowrap; }
-      .user-layout.rail-expanded .nav-link::after { display: none; }
-      .user-layout.rail-expanded .rail-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
-      .user-layout.rail-expanded .rail-toggle .nav-label { display: inline; font-size: 12px; font-weight: 600; }
-      .user-layout.rail-expanded .route-content { width: calc(100% - 216px); margin-left: 216px; }
+      .shell-frame.rail-expanded .route-content { width: calc(100% - 248px); margin-left: 248px; }
 
       .mobile-tabs { display: none; }
     }
@@ -424,13 +488,84 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
     }
   `],
 })
-export class UserShellComponent {
+export class UserShellComponent implements OnInit, OnDestroy {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly notificaciones = inject(NotificacionesService);
+  private readonly subscriptions = new Subscription();
+
+  readonly images = IMAGES;
   readonly railExpanded = signal(localStorage.getItem('marketlens_user_rail_expanded') === '1');
   readonly isAdmin = signal(this.readIsAdmin());
+  readonly username = signal('');
+  readonly fotoPerfil = signal<string | null>(null);
+  readonly roleLabel = signal('Usuario');
+  readonly settingsOpen = signal(false);
+  readonly reportModalOpen = signal(false);
+
+  ngOnInit(): void {
+    this.subscriptions.add(this.auth.obtenerPerfil().subscribe({
+      next: (profile) => {
+        this.username.set(profile.username);
+        this.fotoPerfil.set(profile.fotoPerfil);
+        this.roleLabel.set(profile.rol === 'ADMIN' ? 'Administrador' : 'Usuario');
+        this.isAdmin.set(profile.rol === 'ADMIN');
+      },
+      error: () => undefined,
+    }));
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+  }
 
   toggleRail(): void {
     this.railExpanded.update((expanded) => !expanded);
     localStorage.setItem('marketlens_user_rail_expanded', this.railExpanded() ? '1' : '0');
+  }
+
+  toggleSettings(): void {
+    this.settingsOpen.update((open) => !open);
+  }
+
+  closeSettings(): void {
+    this.settingsOpen.set(false);
+  }
+
+  openReportModal(): void {
+    this.closeSettings();
+    this.reportModalOpen.set(true);
+  }
+
+  openPublicPage(path: '/terminos' | '/alcance' | '/contacto'): void {
+    sessionStorage.setItem('marketlens_return_url', this.router.url);
+    this.closeSettings();
+    void this.router.navigateByUrl(path);
+  }
+
+  logout(): void {
+    localStorage.removeItem('marketlens_token');
+    localStorage.removeItem('marketlens_usuario');
+    sessionStorage.removeItem('marketlens_return_url');
+    this.notificaciones.clear();
+    this.closeSettings();
+    void this.router.navigate(['/login']);
+  }
+
+  initials(): string {
+    const name = this.username().trim();
+    return name ? name.slice(0, 2).toLocaleUpperCase('es-EC') : 'US';
+  }
+
+  @HostListener('document:keydown.escape')
+  closeSettingsOnEscape(): void {
+    if (this.settingsOpen()) this.closeSettings();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (this.settingsOpen() && !target?.closest('.settings-wrap')) this.closeSettings();
   }
 
   private readIsAdmin(): boolean {

@@ -59,6 +59,12 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
           </button>
           @if (settingsOpen()) {
             <div class="settings-dropdown" role="menu">
+              @if (isAdminMode()) {
+                <a role="menuitem" class="dropdown-item" routerLink="/admin/dashboard" (click)="closeSettings()">
+                  <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+                  Volver como Administrador
+                </a>
+              }
               <button type="button" role="menuitem" class="dropdown-item danger" (click)="logout()">
                 <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
                 Cerrar sesión
@@ -70,6 +76,10 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
               <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/terminos')">
                 <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5" /></svg>
                 Términos y condiciones
+              </button>
+              <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/alcance')">
+                <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" /></svg>
+                Alcance
               </button>
               <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/contacto')">
                 <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
@@ -150,6 +160,15 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
       .brand { width: 65px; height: 52px; }
     }
     @media (min-width: 1280px) { .geoportal-header { padding-inline: 34px; } }
+    /* Web (>=768px): el logo y el engranaje viven en el sidebar estilo admin; el header solo conserva plataforma, rol y notificaciones */
+    @media (min-width: 768px) {
+      .brand { display: none; }
+      .settings-wrap { display: none; }
+    }
+    /* Móvil: "Volver como Administrador" va dentro del menú del engranaje, no en el header */
+    @media (max-width: 767px) {
+      .admin-back-button { display: none; }
+    }
     @media (max-width: 420px) {
       .geoportal-header { gap: 7px; padding-inline: 8px; }
       .brand { width: 38px; }
@@ -197,7 +216,7 @@ export class GeoportalHeaderComponent implements OnInit, OnDestroy {
     if (this.notificationsOpen() && !target?.closest('.notification-wrap')) this.closeNotifications();
   }
 
-  openPublicPage(path: '/terminos' | '/contacto'): void {
+  openPublicPage(path: '/terminos' | '/alcance' | '/contacto'): void {
     sessionStorage.setItem('marketlens_return_url', this.router.url);
     this.closeSettings();
     void this.router.navigateByUrl(path);
