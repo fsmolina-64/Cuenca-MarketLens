@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { IMAGES } from '../../assets/images/images.constants';
@@ -13,7 +13,7 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
   imports: [RouterLink, NotificationPanelComponent, BusinessDetailModalComponent, ReportarFalloModalComponent],
   template: `
     <header class="geoportal-header">
-      <a class="brand" routerLink="/" aria-label="Cuenca MarketLens, inicio">
+      <a class="brand" routerLink="/explorar" aria-label="Cuenca MarketLens, explorar">
         <img [src]="images.logoPrincipal" alt="Cuenca MarketLens">
       </a>
       <div class="platform-name">
@@ -21,6 +21,9 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
         <span>Plataforma geoanalítica de mercado</span>
       </div>
       <div class="header-actions">
+        @if (isAdminMode()) {
+          <a class="admin-back-button" routerLink="/admin/dashboard">↩ Volver como Administrador</a>
+        }
         <span class="role-label">{{ roleLabel() }}</span>
         <div class="notification-wrap">
           <button
@@ -64,14 +67,14 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
                 <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
                 Reportar un fallo
               </button>
-              <a role="menuitem" class="dropdown-item" routerLink="/terminos" (click)="closeSettings()">
+              <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/terminos')">
                 <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5" /></svg>
                 Términos y condiciones
-              </a>
-              <a role="menuitem" class="dropdown-item" routerLink="/contacto" (click)="closeSettings()">
+              </button>
+              <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/contacto')">
                 <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
                 Equipo y contacto
-              </a>
+              </button>
               <div class="dropdown-item language-item" role="menuitem">
                 <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z" /></svg>
                 <span>Idioma</span>
@@ -96,7 +99,7 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
     }
   `,
   styles: [`
-    :host { display: block; position: relative; z-index: 1100; }
+    :host { display: block; position: sticky; top: 0; z-index: 1100; }
     * { box-sizing: border-box; }
     .geoportal-header {
       min-height: 68px;
@@ -106,7 +109,10 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
       padding: 8px 18px;
       border-bottom: 1px solid rgba(20, 37, 59, .12);
       background: #faf9f6;
+      box-shadow: 0 1px 0 rgba(20,37,59,.04), 0 10px 24px -18px rgba(20,37,59,.35);
     }
+    .admin-back-button { display: inline-flex; align-items: center; min-height: 30px; padding: 5px 10px; border-radius: 20px; background: #14253b; color: #faf9f6; font-size: 11px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .admin-back-button:hover { background: #243b58; }
     .brand { display: flex; width: 52px; height: 48px; align-items: center; flex: 0 0 auto; }
     .brand img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .platform-name { display: flex; flex-direction: column; gap: 3px; }
@@ -154,15 +160,16 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
       .role-label { padding: 4px 5px; font-size: 9px; white-space: nowrap; }
       .icon-button { width: 29px; height: 32px; }
       .settings-dropdown { width: 200px; right: -6px; }
+      .admin-back-button { font-size: 9px; padding: 4px 7px; }
     }
   `],
 })
 export class GeoportalHeaderComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly notificaciones = inject(NotificacionesService);
-  private readonly el = inject(ElementRef);
   readonly images = IMAGES;
   readonly roleLabel = signal(this.readRole());
+  readonly isAdminMode = signal(this.readRole() === 'Administrador');
   readonly unreadCount = toSignal(this.notificaciones.noLeidasCount$, { initialValue: 0 });
   readonly notificationsOpen = signal(false);
   readonly settingsOpen = signal(false);
@@ -185,15 +192,20 @@ export class GeoportalHeaderComponent implements OnInit, OnDestroy {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    const target = event.target as Node | null;
-    if (!target || !this.el.nativeElement.contains(target)) {
-      if (this.settingsOpen()) this.closeSettings();
-      if (this.notificationsOpen()) this.closeNotifications();
-    }
+    const target = event.target as HTMLElement | null;
+    if (this.settingsOpen() && !target?.closest('.settings-wrap')) this.closeSettings();
+    if (this.notificationsOpen() && !target?.closest('.notification-wrap')) this.closeNotifications();
+  }
+
+  openPublicPage(path: '/terminos' | '/contacto'): void {
+    sessionStorage.setItem('marketlens_return_url', this.router.url);
+    this.closeSettings();
+    void this.router.navigateByUrl(path);
   }
 
   toggleSettings(): void {
     this.settingsOpen.update((open) => !open);
+    if (this.settingsOpen()) this.closeNotifications();
   }
 
   closeSettings(): void {
@@ -207,7 +219,10 @@ export class GeoportalHeaderComponent implements OnInit, OnDestroy {
 
   toggleNotifications(): void {
     this.notificationsOpen.update((open) => !open);
-    if (this.notificationsOpen()) this.notificaciones.refresh();
+    if (this.notificationsOpen()) {
+      this.closeSettings();
+      this.notificaciones.refresh();
+    }
   }
 
   closeNotifications(): void {
@@ -226,6 +241,7 @@ export class GeoportalHeaderComponent implements OnInit, OnDestroy {
   logout(): void {
     localStorage.removeItem('marketlens_token');
     localStorage.removeItem('marketlens_usuario');
+    sessionStorage.removeItem('marketlens_return_url');
     this.notificaciones.clear();
     this.notificationsOpen.set(false);
     this.closeSettings();

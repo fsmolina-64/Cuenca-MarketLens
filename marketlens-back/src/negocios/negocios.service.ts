@@ -242,8 +242,28 @@ export class NegocioService {
 
     const total = Number(countRows[0]?.total ?? 0);
 
+    const negocios = dataRows.map((row) => this.mapearNegocio(row));
+    const ids = negocios.map((negocio) => negocio.id);
+    const todasLasFotos =
+      ids.length > 0
+        ? await this.prisma.negocioFoto.findMany({
+            where: { negocioId: { in: ids } },
+            select: { id: true, negocioId: true, url: true, orden: true },
+            orderBy: [{ negocioId: 'asc' }, { orden: 'asc' }],
+          })
+        : [];
+    const fotosPorNegocio = new Map<string, { id: string; url: string; orden: number }[]>();
+    for (const foto of todasLasFotos) {
+      const lista = fotosPorNegocio.get(foto.negocioId) ?? [];
+      lista.push({ id: foto.id, url: foto.url, orden: foto.orden });
+      fotosPorNegocio.set(foto.negocioId, lista);
+    }
+
     return {
-      data: dataRows.map((row) => this.mapearNegocio(row)),
+      data: negocios.map((negocio) => ({
+        ...negocio,
+        fotos: fotosPorNegocio.get(negocio.id) ?? [],
+      })),
       total,
       page,
       limit,

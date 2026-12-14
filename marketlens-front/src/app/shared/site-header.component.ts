@@ -14,33 +14,35 @@ const SCROLL_SHADOW_THRESHOLD = 12;
       [class.is-scrolled]="scrolled()"
       [class.is-admin-page]="isAdminPage()"
     >
-      <a class="brand" routerLink="/" aria-label="Cuenca MarketLens, inicio">
-        <img [src]="images.logoPrincipal" alt="Cuenca MarketLens">
-      </a>
-      @if (!limpio) {
+      @if (limpio) {
+        <button class="brand brand-button" type="button" (click)="goBack()" aria-label="Regresar a la página anterior">
+          <img [src]="images.logoPrincipal" alt="Cuenca MarketLens">
+        </button>
+        <button class="button button-dark header-cta back-button" type="button" (click)="goBack()">↩ Regresar</button>
+      } @else {
+        <a class="brand" routerLink="/" aria-label="Cuenca MarketLens, inicio">
+          <img [src]="images.logoPrincipal" alt="Cuenca MarketLens">
+        </a>
         <button class="menu-toggle" type="button" (click)="toggleMenu()"
           [attr.aria-expanded]="menuOpen()" aria-label="Abrir menú">
           <span></span><span></span><span></span>
         </button>
+        <nav class="header-nav" [class.is-open]="menuOpen()" aria-label="Navegación principal">
+          <a routerLink="/" fragment="inicio" (click)="closeMenu()">Inicio</a>
+          <a routerLink="/alcance" (click)="rememberReturn()">Alcance</a>
+          <a routerLink="/contacto" fragment="equipo" (click)="rememberReturn()">Equipo - Contacto</a>
+          <a routerLink="/terminos" (click)="rememberReturn()">Términos</a>
+          @if (!isLoginPage()) {
+            <a class="login-link" routerLink="/login" (click)="closeMenu()">Iniciar sesión</a>
+          }
+          @if (!isRegisterPage()) {
+            <a class="button button-dark header-cta" routerLink="/registro" (click)="closeMenu()">Regístrate <span aria-hidden="true">↗</span></a>
+          }
+          @if (!isAdminPage()) {
+            <a class="admin-link" routerLink="/admin/login" (click)="closeMenu()">Acceso administrativo</a>
+          }
+        </nav>
       }
-      <nav class="header-nav" [class.is-open]="menuOpen()" aria-label="Navegación principal">
-        <a routerLink="/" fragment="inicio" (click)="closeMenu()">Inicio</a>
-        <a routerLink="/alcance" (click)="closeMenu()">Alcance</a>
-        <a routerLink="/contacto" fragment="equipo" (click)="closeMenu()">Equipo - Contacto</a>
-        <a routerLink="/terminos" (click)="closeMenu()">Términos</a>
-        @if (!limpio && !isLoginPage()) {
-          <a class="login-link" routerLink="/login" (click)="closeMenu()">Iniciar sesión</a>
-        }
-        @if (!limpio && !isRegisterPage()) {
-          <a class="button button-dark header-cta" routerLink="/registro" (click)="closeMenu()">Regístrate <span aria-hidden="true">↗</span></a>
-        }
-        @if (!limpio && !isAdminPage()) {
-          <a class="admin-link" routerLink="/admin/login" (click)="closeMenu()">Acceso administrativo</a>
-        }
-        @if (limpio) {
-          <a class="button button-dark header-cta" routerLink="/" (click)="closeMenu()">Regresar <span aria-hidden="true">↩</span></a>
-        }
-      </nav>
     </header>
   `,
   styles: [`
@@ -92,6 +94,8 @@ const SCROLL_SHADOW_THRESHOLD = 12;
     .site-header.is-admin-page .admin-link{color:#c5d0de}
 
     .brand{display:flex;width:190px;height:60px;align-items:center;overflow:hidden}
+    .brand-button{padding:0;border:0;background:none;cursor:pointer}
+    .back-button{cursor:pointer;font:inherit}
     .brand img{width:100%;height:100%;object-fit:contain;transition:transform .3s ease}
     .brand:hover img{transform:scale(1.05)}
 
@@ -189,6 +193,38 @@ export class SiteHeaderComponent implements OnDestroy {
 
   closeMenu(): void {
     this.menuOpen.set(false);
+  }
+
+  rememberReturn(): void {
+    sessionStorage.setItem('marketlens_return_url', this.router.url);
+    this.closeMenu();
+  }
+
+  goBack(): void {
+    this.closeMenu();
+    const returnUrl = sessionStorage.getItem('marketlens_return_url');
+    if (returnUrl && returnUrl.split(/[?#]/, 1)[0] !== this.currentPath()) {
+      sessionStorage.removeItem('marketlens_return_url');
+      void this.router.navigateByUrl(returnUrl);
+      return;
+    }
+    sessionStorage.removeItem('marketlens_return_url');
+    if (window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    void this.router.navigateByUrl(this.fallbackUrl());
+  }
+
+  private fallbackUrl(): string {
+    if (!localStorage.getItem('marketlens_token')) return '/';
+    try {
+      const stored = localStorage.getItem('marketlens_usuario');
+      const usuario = stored ? JSON.parse(stored) as { rol?: string } : null;
+      return usuario?.rol === 'ADMIN' ? '/admin/dashboard' : '/explorar';
+    } catch {
+      return '/explorar';
+    }
   }
 
 

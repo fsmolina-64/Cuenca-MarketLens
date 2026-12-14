@@ -83,4 +83,10 @@ export class AuthService {
   cambiarContrasena(datos: CambiarContrasena): Observable<ResetPasswordResponse> {
     return this.http.patch<ResetPasswordResponse>(`${environment.apiUrl}/auth/me/password`, datos);
   }
+
+  subirFotoPerfil(archivo: File): Observable<UsuarioPerfil> {
+    const formData = new FormData();
+    formData.append('foto', archivo);
+    return this.http.post<UsuarioPerfil>(`${environment.apiUrl}/auth/me/avatar`, formData);
+  }
 }

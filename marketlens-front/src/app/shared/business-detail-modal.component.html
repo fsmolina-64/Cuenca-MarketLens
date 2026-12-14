@@ -8,6 +8,9 @@
     (click)="$event.stopPropagation()"
   >
     <header class="modal-visual" [class.service]="business()?.categoria?.tipo === 'SERVICIO'">
+      @if (selectedPhoto(); as photo) {
+        <img class="visual-photo" [src]="photo.url" [alt]="'Foto de ' + (business()?.nombre ?? 'negocio')">
+      }
       @if (business(); as detail) {
         @if (detail.categoria.tipo === 'COMERCIO') {
           <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -66,6 +69,30 @@
           <p class="description">{{ detail.descripcion }}</p>
         }
 
+        @if (photos().length) {
+          <section class="photo-gallery" aria-label="Fotos del negocio">
+            <div class="gallery-main">
+              @if (selectedPhoto(); as mainPhoto) {
+                <img [src]="mainPhoto.url" [alt]="'Foto de ' + detail.nombre">
+              }
+              @if (photos().length > 1) {
+                <button type="button" class="gallery-nav prev" aria-label="Foto anterior" (click)="previousPhoto()">‹</button>
+                <button type="button" class="gallery-nav next" aria-label="Foto siguiente" (click)="nextPhoto()">›</button>
+                <span class="gallery-counter">{{ selectedPhotoIndex() + 1 }} / {{ photos().length }}</span>
+              }
+            </div>
+            @if (photos().length > 1) {
+              <div class="gallery-thumbs">
+                @for (photo of photos(); track photo.id; let i = $index) {
+                  <button type="button" class="gallery-thumb" [class.active]="i === selectedPhotoIndex()" (click)="selectPhoto(i)" [attr.aria-label]="'Ver foto ' + (i + 1)">
+                    <img [src]="photo.url" alt="">
+                  </button>
+                }
+              </div>
+            }
+          </section>
+        }
+
         <div class="location-card">
           <span class="location-mark" aria-hidden="true">⌖</span>
           <div class="location-copy">
@@ -110,6 +137,101 @@
             }
           </div>
         }
+
+        <section class="reviews-card" aria-labelledby="reviews-title">
+          <h2 id="reviews-title" class="reviews-heading">Califica este negocio</h2>
+          <p class="reviews-summary">
+            @if (detail.calificacionPromedio !== null) {
+              <span class="summary-stars" aria-hidden="true">★★★★★</span>
+              <strong>{{ detail.calificacionPromedio }}</strong>
+              <span>· {{ detail.totalResenas }} {{ detail.totalResenas === 1 ? 'calificación' : 'calificaciones' }}</span>
+            } @else {
+              <span>Todavía no tiene calificaciones. Sé la primera persona en calificarlo.</span>
+            }
+          </p>
+
+          @if (reviewError()) { <p class="inline-error" role="alert">{{ reviewError() }}</p> }
+          @if (reviewMessage()) { <p class="review-success" role="status">{{ reviewMessage() }}</p> }
+
+          <div class="star-picker" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+            @for (star of stars; track star) {
+              <button
+                type="button"
+                class="star-button"
+                role="radio"
+                [class.filled]="isStarFilled(star, hoverRating() || rating())"
+                [attr.aria-checked]="rating() === star"
+                [attr.aria-label]="star + (star === 1 ? ' estrella' : ' estrellas')"
+                [disabled]="reviewBusy()"
+                (click)="setRating(star)"
+                (mouseenter)="setHoverRating(star)"
+                (mouseleave)="setHoverRating(0)"
+                (focus)="setHoverRating(star)"
+                (blur)="setHoverRating(0)"
+              >★</button>
+            }
+            <span class="rating-value">{{ rating() ? rating() + ' / 5' : 'Sin calificar' }}</span>
+          </div>
+
+          <label class="comment-label" for="resena-comentario">Comentario <span>(opcional)</span></label>
+          <textarea
+            id="resena-comentario"
+            class="comment-input"
+            rows="3"
+            maxlength="500"
+            placeholder="Cuenta tu experiencia en este negocio (opcional)…"
+            [value]="comentario()"
+            [disabled]="reviewBusy()"
+            (input)="onComentarioInput($event)"
+          ></textarea>
+          <p class="comment-counter">{{ comentario().length }} / 500</p>
+
+          <div class="review-actions">
+            <button type="button" class="review-submit" [disabled]="reviewBusy()" (click)="submitResena()">
+              @if (reviewBusy()) { Guardando… } @else if (miResena()) { Actualizar mi calificación } @else { Publicar calificación }
+            </button>
+            @if (miResena()) {
+              <button type="button" class="review-delete" [disabled]="reviewBusy()" (click)="deleteMiResena()">Eliminar mi calificación</button>
+            }
+          </div>
+
+          <h3 class="reviews-list-title">Reseñas de la comunidad</h3>
+          @if (resenasError()) {
+            <p class="inline-error" role="alert">{{ resenasError() }}</p>
+          } @else if (resenasLoading()) {
+            <p class="state-message" role="status">Cargando reseñas…</p>
+          } @else if (resenas().length) {
+            <ul class="resenas-list">
+              @for (resena of resenas(); track resena.id) {
+                <li class="resena-item">
+                  <span class="resena-avatar" aria-hidden="true">
+                    @if (resena.usuario?.fotoPerfil) {
+                      <img [src]="resena.usuario?.fotoPerfil ?? ''" alt="">
+                    } @else {
+                      {{ initials(resena.usuario?.username) }}
+                    }
+                  </span>
+                  <div class="resena-copy">
+                    <span class="resena-head">
+                      <strong>{{ resena.usuario?.username ?? 'Usuario' }}</strong>
+                      <span class="resena-stars" [attr.aria-label]="resena.calificacion + ' de 5 estrellas'">
+                        @for (star of stars; track star) {
+                          <span [class.filled]="isStarFilled(star, resena.calificacion)">★</span>
+                        }
+                      </span>
+                    </span>
+                    @if (resena.comentario) { <p>{{ resena.comentario }}</p> }
+                  </div>
+                </li>
+              }
+            </ul>
+            @if (resenasTotal() > resenas().length) {
+              <p class="reviews-more">Mostrando {{ resenas().length }} de {{ resenasTotal() }} reseñas.</p>
+            }
+          } @else {
+            <p class="state-message">Todavía no hay reseñas con comentario. Tu calificación aparecerá aquí.</p>
+          }
+        </section>
 
         @if (analysisError()) { <p class="inline-error" role="alert">{{ analysisError() }}</p> }
 

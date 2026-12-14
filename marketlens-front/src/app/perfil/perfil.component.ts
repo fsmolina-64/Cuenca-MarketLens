@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -14,7 +14,7 @@ type EditMode = 'username' | 'email' | 'foto' | 'password' | null;
   templateUrl: './perfil.component.html',
   styleUrl: './perfil.component.scss',
 })
-export class PerfilComponent implements OnInit {
+export class PerfilComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
 
@@ -35,8 +35,9 @@ export class PerfilComponent implements OnInit {
   readonly passwordMessage = signal('');
   readonly passwordError = signal('');
   readonly cooldownMessage = signal('');
+  readonly fotoPreview = signal<string | null>(null);
 
-  private originalProfile: UsuarioPerfil | null = null;
+  originalProfile: UsuarioPerfil | null = null;
 
   ngOnInit(): void {
     this.auth.obtenerPerfil().subscribe({
@@ -60,6 +61,11 @@ export class PerfilComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  ngOnDestroy(): void {
+    const preview = this.fotoPreview();
+    if (preview) URL.revokeObjectURL(preview);
   }
 
   initials(username: string): string {
@@ -170,6 +176,64 @@ export class PerfilComponent implements OnInit {
           this.profileError.set('No se pudo actualizar el correo.');
         }
       },
+    });
+  }
+
+  onFotoFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+
+    this.clearFeedback();
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.profileError.set('La imagen debe ser jpg, png o webp.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      this.profileError.set('La imagen supera los 2MB permitidos.');
+      return;
+    }
+
+    const anterior = this.fotoPreview();
+    if (anterior) URL.revokeObjectURL(anterior);
+    this.fotoPreview.set(URL.createObjectURL(file));
+    this.saving.set('foto');
+
+    this.auth.subirFotoPerfil(file).pipe(finalize(() => this.saving.set(null))).subscribe({
+      next: (updated) => {
+        this.originalProfile = updated;
+        this.profile.set(updated);
+        this.form.patchValue({ fotoPerfil: updated.fotoPerfil ?? '' });
+        const preview = this.fotoPreview();
+        if (preview) URL.revokeObjectURL(preview);
+        this.fotoPreview.set(null);
+        this.profileMessage.set('Foto de perfil actualizada.');
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = error.error?.message;
+        this.profileError.set(Array.isArray(message)
+          ? message.join(' ')
+          : typeof message === 'string'
+            ? message
+            : 'No se pudo subir la foto de perfil. Intenta nuevamente.');
+      },
+    });
+  }
+
+  removeFotoPerfil(): void {
+    const original = this.originalProfile;
+    if (!original?.fotoPerfil || this.saving() === 'foto') return;
+    this.clearFeedback();
+    this.saving.set('foto');
+    this.auth.actualizarPerfil({ fotoPerfil: null }).pipe(finalize(() => this.saving.set(null))).subscribe({
+      next: (updated) => {
+        this.originalProfile = updated;
+        this.profile.set(updated);
+        this.form.patchValue({ fotoPerfil: '' });
+        this.profileMessage.set('Foto de perfil eliminada.');
+      },
+      error: () => this.profileError.set('No se pudo eliminar la foto de perfil.'),
     });
   }
 

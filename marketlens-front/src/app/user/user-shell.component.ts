@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
 
@@ -9,7 +9,7 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
   template: `
     <app-geoportal-header />
 
-    <div class="user-layout">
+    <div class="user-layout" [class.rail-expanded]="railExpanded()">
       <nav class="desktop-rail" aria-label="Navegación principal">
         <a
           class="nav-link"
@@ -24,6 +24,7 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
             <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
             <path d="M9 3v15m6-12v15" />
           </svg>
+          <span class="nav-label">Explorar</span>
         </a>
         <a
           class="nav-link"
@@ -39,6 +40,7 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
             <path d="M5 10v10h14V10M9 20v-6h6v6" />
             <path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
           </svg>
+          <span class="nav-label">Directorio</span>
         </a>
         <a
           class="nav-link"
@@ -54,6 +56,7 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
             <path d="M12 7v5l3 2" />
             <path d="M3 4v5h5" />
           </svg>
+          <span class="nav-label">Historial</span>
         </a>
         <a
           class="nav-link"
@@ -68,6 +71,7 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
             <path d="M4 7h15l-3-3m3 3-3 3" />
             <path d="M20 17H5l3 3m-3-3 3-3" />
           </svg>
+          <span class="nav-label">Comparar</span>
         </a>
         <a
           class="nav-link"
@@ -82,7 +86,33 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
             <circle cx="12" cy="8" r="4" />
             <path d="M4 21a8 8 0 0 1 16 0" />
           </svg>
+          <span class="nav-label">Perfil</span>
         </a>
+        @if (isAdmin()) {
+          <a
+            class="nav-link admin-back"
+            routerLink="/admin/dashboard"
+            aria-label="Volver como Administrador"
+            data-tooltip="Volver como Administrador"
+          >
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span class="nav-label">Volver a Admin</span>
+          </a>
+        }
+        <button
+          type="button"
+          class="rail-toggle"
+          (click)="toggleRail()"
+          [attr.aria-expanded]="railExpanded()"
+          [attr.aria-label]="railExpanded() ? 'Contraer menú lateral' : 'Expandir menú lateral'"
+          [title]="railExpanded() ? 'Contraer menú' : 'Expandir menú'"
+        >
+          <span aria-hidden="true">{{ railExpanded() ? '«' : '»' }}</span>
+          <span class="nav-label">{{ railExpanded() ? 'Contraer' : 'Expandir' }}</span>
+        </button>
       </nav>
 
       <div class="route-content">
@@ -342,7 +372,34 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
         width: calc(100% - 64px);
         margin-left: 64px;
         padding-bottom: 0;
+        transition: width .22s ease, margin-left .22s ease;
       }
+
+      .desktop-rail { transition: width .22s ease, padding .22s ease; }
+      .nav-link .nav-label { display: none; }
+      .rail-toggle {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        display: grid;
+        place-items: center;
+        margin-top: auto;
+        border: 1px solid rgba(250, 249, 246, .18);
+        border-radius: 8px;
+        background: transparent;
+        color: rgba(250, 249, 246, .72);
+        font-size: 16px;
+        cursor: pointer;
+      }
+      .rail-toggle:hover { background: rgba(250, 249, 246, .09); color: var(--bone); }
+
+      .user-layout.rail-expanded .desktop-rail { width: 216px; padding: 18px 12px; }
+      .user-layout.rail-expanded .nav-link { width: 100%; justify-content: flex-start; gap: 11px; padding-inline: 12px; }
+      .user-layout.rail-expanded .nav-link .nav-label { display: inline; font-size: 12px; font-weight: 600; white-space: nowrap; }
+      .user-layout.rail-expanded .nav-link::after { display: none; }
+      .user-layout.rail-expanded .rail-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+      .user-layout.rail-expanded .rail-toggle .nav-label { display: inline; font-size: 12px; font-weight: 600; }
+      .user-layout.rail-expanded .route-content { width: calc(100% - 216px); margin-left: 216px; }
 
       .mobile-tabs { display: none; }
     }
@@ -367,4 +424,23 @@ import { GeoportalHeaderComponent } from '../shared/geoportal-header.component';
     }
   `],
 })
-export class UserShellComponent {}
+export class UserShellComponent {
+  readonly railExpanded = signal(localStorage.getItem('marketlens_user_rail_expanded') === '1');
+  readonly isAdmin = signal(this.readIsAdmin());
+
+  toggleRail(): void {
+    this.railExpanded.update((expanded) => !expanded);
+    localStorage.setItem('marketlens_user_rail_expanded', this.railExpanded() ? '1' : '0');
+  }
+
+  private readIsAdmin(): boolean {
+    try {
+      const stored = localStorage.getItem('marketlens_usuario');
+      if (!stored) return false;
+      const usuario = JSON.parse(stored) as { rol?: string };
+      return usuario.rol === 'ADMIN';
+    } catch {
+      return false;
+    }
+  }
+}

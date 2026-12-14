@@ -78,7 +78,7 @@ type EstadoFiltro = 'todos' | 'visible' | 'oculto';
             <tbody>
               @for (business of businesses(); track business.id) {
                 <tr>
-                  <td><div class="business-cell"><span class="type-placeholder" aria-hidden="true">{{ business.categoria.tipo === 'COMERCIO' ? 'C' : 'S' }}</span><span><strong>{{ business.nombre }}</strong><small>{{ business.categoria.tipo === 'COMERCIO' ? 'Comercio' : 'Servicio' }}</small></span></div></td>
+                  <td><div class="business-cell">@if (business.fotos?.length) { <img class="business-thumb" [src]="business.fotos[0].url" alt=""> } @else { <span class="type-placeholder" aria-hidden="true">{{ business.categoria.tipo === 'COMERCIO' ? 'C' : 'S' }}</span> }<span><strong>{{ business.nombre }}</strong><small>{{ business.categoria.tipo === 'COMERCIO' ? 'Comercio' : 'Servicio' }} · 📷 {{ business.fotos?.length ?? 0 }}/4</small></span></div></td>
                   <td><span class="category-badge">{{ business.categoria.nombre }}</span></td>
                   <td class="location-cell">{{ business.direccion || formatCoordinates(business) }}</td>
                   <td><span class="source-label">{{ sourceLabel(business.fuente) }}</span></td>
@@ -166,6 +166,7 @@ type EstadoFiltro = 'todos' | 'visible' | 'oculto';
     .business-cell strong { max-width: 215px; overflow: hidden; color: #1d2b3a; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
     .business-cell small { color: #8a8b88; font-size: 9px; }
     .type-placeholder { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border: 1px solid #e8e2d6; border-radius: 4px; background: #f1eee7; color: #66717b; font: 600 11px 'IBM Plex Sans', sans-serif; }
+    .business-thumb { width: 44px; height: 34px; flex: 0 0 44px; object-fit: cover; border: 1px solid #e8e2d6; border-radius: 4px; }
     .category-badge { display: inline-flex; max-width: 150px; overflow: hidden; padding: 5px 7px; border: 1px solid #e6e1d7; border-radius: 3px; background: #f7f5f0; color: #485563; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
     .location-cell { max-width: 205px; color: #6b7177; line-height: 1.45; }
     .source-label { color: #5b5f66; font-size: 9px; white-space: nowrap; }

@@ -77,7 +77,10 @@
           @for (business of businesses(); track business.id) {
             <button class="business-card" type="button" (click)="openBusiness(business)">
               <span class="business-visual" [class.service]="business.categoria.tipo === 'SERVICIO'">
-                @if (business.categoria.tipo === 'COMERCIO') {
+                @if (business.fotos?.length) {
+                  <img class="business-cover" [src]="business.fotos[0].url" [alt]="'Foto de ' + business.nombre" loading="lazy">
+                  <span class="photo-count" aria-label="Fotos del negocio">📷 {{ business.fotos.length }} / 4</span>
+                } @else if (business.categoria.tipo === 'COMERCIO') {
                   <svg viewBox="0 0 48 48" aria-hidden="true">
                     <path d="M8 21h32l-3-11H11L8 21Zm3 0v17h26V21M18 38V27h12v11M8 21c0 3 5 3 5 0 0 3 6 3 6 0 0 3 6 3 6 0 0 3 6 3 6 0 0 3 6 3 6 0" />
                   </svg>
@@ -94,6 +97,13 @@
               <span class="card-content">
                 <span class="business-name">{{ business.nombre }}</span>
                 <span class="category-name">{{ business.categoria.nombre }}</span>
+                @if (business.totalResenas > 0) {
+                  <span class="card-rating">
+                    <span class="rating-stars" aria-hidden="true">★★★★★</span>
+                    <strong>{{ business.calificacionPromedio }}</strong>
+                    <span>({{ business.totalResenas }} {{ business.totalResenas === 1 ? 'reseña' : 'reseñas' }})</span>
+                  </span>
+                }
                 <span class="business-address">{{ business.direccion || 'Dirección no registrada' }}</span>
                 <span class="card-meta">
                   <span class="source-badge" [class.osm]="business.fuente === 'OSM'">

@@ -22,7 +22,9 @@
     } @else if (profile(); as user) {
       <section class="identity-card" aria-label="Identidad de usuario">
         <div class="avatar">
-          @if (user.fotoPerfil) {
+          @if (fotoPreview()) {
+            <img [src]="fotoPreview()" [alt]="'Foto de perfil de ' + user.username">
+          } @else if (user.fotoPerfil) {
             <img [src]="user.fotoPerfil" [alt]="'Foto de perfil de ' + user.username">
           } @else {
             <span>{{ initials(user.username) }}</span>
@@ -89,19 +91,30 @@
             <span class="section-icon" aria-hidden="true">📷</span>
             <div>
               <h2>Foto de perfil</h2>
-              <p>Pega la URL de una imagen para usarla como foto de perfil. Opcional.</p>
+              <p>Sube una imagen desde tu dispositivo o pega la URL de una imagen. Opcional (jpg, png o webp hasta 2MB).</p>
             </div>
           </div>
 
           @if (profileError()) { <p class="feedback error-feedback" role="alert">{{ profileError() }}</p> }
           @if (profileMessage()) { <p class="feedback success-feedback" role="status">{{ profileMessage() }}</p> }
 
+          <label class="file-button" for="fotoArchivo" [class.disabled]="saving() === 'foto'">
+            📷 {{ saving() === 'foto' ? 'Subiendo…' : 'Subir foto desde mi dispositivo' }}
+          </label>
+          <input id="fotoArchivo" type="file" accept="image/jpeg,image/png,image/webp" hidden
+            [disabled]="saving() === 'foto'" (change)="onFotoFileSelected($event)">
+          <p class="field-hint">o pega una URL de imagen:</p>
           <input id="fotoPerfil" type="url" formControlName="fotoPerfil"
             [disabled]="saving() === 'foto'"
             [placeholder]="originalProfile?.fotoPerfil ?? 'https://ejemplo.com/foto.jpg'">
-          <button class="save-small" type="button" (click)="saveFotoPerfil()" [disabled]="saving() === 'foto'">
-            @if (saving() === 'foto') { Guardando… } @else { Guardar }
-          </button>
+          <div class="foto-actions">
+            <button class="save-small" type="button" (click)="saveFotoPerfil()" [disabled]="saving() === 'foto'">
+              @if (saving() === 'foto') { Guardando… } @else { Guardar URL }
+            </button>
+            @if (user.fotoPerfil) {
+              <button class="remove-foto" type="button" (click)="removeFotoPerfil()" [disabled]="saving() === 'foto'">Quitar foto</button>
+            }
+          </div>
         </section>
 
         <section class="settings-card">

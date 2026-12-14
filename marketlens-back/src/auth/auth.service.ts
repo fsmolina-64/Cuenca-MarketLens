@@ -18,6 +18,15 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { SupabaseStorageService } from '../common/supabase-storage/supabase-storage.service';
+import { generarId } from '../common/id/id.util';
+import { Multer } from 'multer';
+
+const MIME_TO_EXT_AVATAR: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
 
 @Injectable()
 export class AuthService {
@@ -25,6 +34,7 @@ export class AuthService {
     private prisma: PrismaService,
     private config: ConfigService,
     private jwt: JwtService,
+    private storage: SupabaseStorageService,
   ) {}
 
   async register(dto: RegisterDto): Promise<{ id: string; email: string; username: string; rol: Rol }> {
@@ -214,6 +224,53 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  async subirAvatar(id: string, file: Multer.File) {
+    const usuarioActual = await this.prisma.usuario.findUnique({
+      where: { id },
+      select: { fotoPerfil: true },
+    });
+    if (!usuarioActual) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    const ext = MIME_TO_EXT_AVATAR[file.mimetype];
+    if (!ext) {
+      throw new BadRequestException('Debes subir una imagen jpg, png o webp de hasta 2MB.');
+    }
+
+    const storagePath = `usuarios/${id}/avatar-${generarId()}.${ext}`;
+    let url: string;
+    try {
+      url = await this.storage.subir(storagePath, file.buffer, file.mimetype);
+    } catch {
+      throw new BadRequestException('No se pudo subir la foto de perfil. Intenta nuevamente.');
+    }
+
+    const actualizado = await this.prisma.usuario.update({
+      where: { id },
+      data: { fotoPerfil: url },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        rol: true,
+        activo: true,
+        fotoPerfil: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    // Borrar el avatar anterior solo si era un archivo propio subido a Storage (best effort).
+    const anterior = usuarioActual.fotoPerfil;
+    if (anterior && anterior.includes('/negocio-fotos/usuarios/')) {
+      const oldPath = anterior.slice(anterior.indexOf('/negocio-fotos/') + '/negocio-fotos/'.length);
+      await this.storage.eliminar(oldPath).catch(() => undefined);
+    }
+
+    return actualizado;
   }
 
   async changePassword(id: string, dto: ChangePasswordDto): Promise<{ mensaje: string }> {

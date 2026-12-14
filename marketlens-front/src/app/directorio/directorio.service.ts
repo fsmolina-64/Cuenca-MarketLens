@@ -25,10 +25,17 @@ export interface CategoriaWrite {
   activo?: boolean;
 }
 
+export interface NegocioFoto {
+  id: string;
+  url: string;
+  orden: number;
+}
+
 export interface Negocio {
   id: string;
   nombre: string;
   categoria: CategoriaNegocio;
+  fotos: NegocioFoto[];
   descripcion: string | null;
   telefono: string | null;
   whatsapp: string | null;
@@ -130,5 +137,27 @@ export class DirectorioService {
 
   deleteNegocio(id: string): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${environment.apiUrl}/negocios/${encodeURIComponent(id)}`);
+  }
+
+  subirFotoNegocio(negocioId: string, archivo: File): Observable<NegocioFoto & { negocioId: string; storagePath?: string }> {
+    const formData = new FormData();
+    formData.append('foto', archivo);
+    return this.http.post<NegocioFoto & { negocioId: string; storagePath?: string }>(
+      `${environment.apiUrl}/negocios/${encodeURIComponent(negocioId)}/fotos`,
+      formData,
+    );
+  }
+
+  eliminarFotoNegocio(negocioId: string, fotoId: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(
+      `${environment.apiUrl}/negocios/${encodeURIComponent(negocioId)}/fotos/${encodeURIComponent(fotoId)}`,
+    );
+  }
+
+  reordenarFotosNegocio(negocioId: string, ordenIds: string[]): Observable<NegocioFoto[]> {
+    return this.http.patch<NegocioFoto[]>(
+      `${environment.apiUrl}/negocios/${encodeURIComponent(negocioId)}/fotos/reordenar`,
+      { ordenIds },
+    );
   }
 }

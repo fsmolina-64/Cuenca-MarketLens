@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { Subscription, lastValueFrom } from 'rxjs';
 import * as L from 'leaflet';
-import { CategoriaNegocio, DirectorioService, Negocio, NegocioWrite } from '../directorio/directorio.service';
+import { CategoriaNegocio, DirectorioService, Negocio, NegocioFoto, NegocioWrite } from '../directorio/directorio.service';
 
 const EL_CEBOLLAR: L.LatLngExpression = [-2.8834, -79.0165];
 
@@ -88,11 +88,39 @@ type NegocioContacto = {
               <span>Sitio web <em>Opcional</em></span>
               <input type="text" formControlName="sitioWeb" maxlength="255" autocomplete="off" placeholder="https://tunegocio.com" />
             </label>
+            <div class="field full photos-field">
+              <span>Fotos del negocio <em>Opcional · Máx. 4 por negocio (jpg, png o webp hasta 2MB c/u)</em></span>
+              <div class="photo-grid">
+                @for (foto of existingFotos(); track foto.id) {
+                  <figure class="photo-item">
+                    <img [src]="foto.url" alt="Foto del negocio">
+                    <button type="button" class="photo-remove" aria-label="Eliminar foto" title="Eliminar foto" [disabled]="photoBusy() || saving()" (click)="removeExistingFoto(foto)">×</button>
+                  </figure>
+                }
+                @for (pending of pendingFiles(); track pending.preview; let i = $index) {
+                  <figure class="photo-item pending">
+                    <img [src]="pending.preview" alt="Foto seleccionada">
+                    <button type="button" class="photo-remove" aria-label="Quitar foto seleccionada" title="Quitar foto" [disabled]="photoBusy() || saving()" (click)="removePendingFile(i)">×</button>
+                    <span class="photo-badge">Nueva</span>
+                  </figure>
+                }
+                @if (totalPhotos() < maxFotos) {
+                  <label class="photo-add" [class.disabled]="photoBusy() || saving()">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden [disabled]="photoBusy() || saving()" (change)="onPhotosSelected($event)">
+                    <span aria-hidden="true">＋</span>
+                    <small>{{ photoBusy() ? 'Subiendo…' : 'Agregar fotos' }}</small>
+                  </label>
+                }
+              </div>
+              <small class="photo-counter">{{ totalPhotos() }} / {{ maxFotos }} fotos</small>
+              @if (photoError()) { <small class="photo-error" role="alert">{{ photoError() }}</small> }
+              @if (!business) { <small class="photo-hint">Las fotos se subirán al crear el negocio.</small> }
+            </div>
           </div>
           @if (errorMessage()) { <div class="error-message" role="alert">{{ errorMessage() }}</div> }
           <footer class="dialog-footer">
             <button type="button" class="cancel-button" [disabled]="saving()" (click)="closed.emit()">Cancelar</button>
-            <button type="submit" class="save-button" [disabled]="saving() || categories.length === 0">
+            <button type="submit" class="save-button" [disabled]="saving() || photoBusy() || categories.length === 0">
               {{ saving() ? 'Guardando…' : business ? 'Guardar cambios' : 'Crear negocio' }}
             </button>
           </footer>
@@ -127,6 +155,20 @@ type NegocioContacto = {
     .visibility-field { display: flex; align-items: center; gap: 8px; color: #5b5f66; font-size: 10px; }
     .visibility-field input { width: 14px; min-height: 14px; accent-color: #14253b; }
     .error-message { margin-top: 14px; padding: 9px 10px; border: 1px solid #ead3d0; border-radius: 3px; background: #fbefed; color: #8d3932; font-size: 10px; line-height: 1.5; }
+    .photos-field { display: grid; gap: 6px; }
+    .photo-grid { display: flex; flex-wrap: wrap; gap: 9px; }
+    .photo-item { position: relative; width: 92px; height: 72px; margin: 0; overflow: hidden; border: 1px solid #dcd9d2; border-radius: 5px; background: #e8e7e2; }
+    .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-remove { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid #00000022; border-radius: 50%; background: #faf9f6f2; color: #a43e36; font-size: 14px; line-height: 1; cursor: pointer; }
+    .photo-remove:disabled { opacity: .55; cursor: wait; }
+    .photo-badge { position: absolute; left: 4px; bottom: 4px; padding: 2px 6px; border-radius: 8px; background: #14253b; color: #faf9f6; font-size: 8px; font-weight: 700; }
+    .photo-add { width: 92px; height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px dashed #b9b4a8; border-radius: 5px; background: #fff; color: #5b5f66; cursor: pointer; }
+    .photo-add span { font-size: 20px; line-height: 1; }
+    .photo-add small { font-size: 9px; }
+    .photo-add:hover { border-color: #14253b; color: #14253b; }
+    .photo-add.disabled { opacity: .55; cursor: wait; pointer-events: none; }
+    .photo-counter, .photo-hint { color: #8a8d88; font-size: 9px; }
+    .photo-error { color: #a43e36; font-size: 10px; }
     .dialog-footer { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; margin: 17px -21px 0; padding: 12px 21px; border-top: 1px solid #ece9e2; background: #faf9f6; }
     .dialog-footer button { min-height: 35px; padding: 0 13px; border-radius: 3px; cursor: pointer; font: 550 10px Inter, sans-serif; }
     .cancel-button { border: 1px solid #dedbd4; background: transparent; color: #4c5965; }
@@ -159,6 +201,11 @@ export class NegocioFormModalComponent implements AfterViewInit, OnDestroy {
   private marker?: L.CircleMarker;
   readonly saving = signal(false);
   readonly errorMessage = signal('');
+  readonly maxFotos = 4;
+  readonly existingFotos = signal<NegocioFoto[]>([]);
+  readonly pendingFiles = signal<{ file: File; preview: string }[]>([]);
+  readonly photoBusy = signal(false);
+  readonly photoError = signal('');
 
   readonly form = this.fb.group({
     nombre: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(160)]),
@@ -191,6 +238,11 @@ export class NegocioFormModalComponent implements AfterViewInit, OnDestroy {
     });
 
     if (this.business) {
+      this.existingFotos.set(this.business.fotos ?? []);
+      this.subscriptions.add(this.directorio.getNegocio(this.business.id).subscribe({
+        next: (fresh) => this.existingFotos.set(fresh.fotos ?? []),
+        error: () => undefined,
+      }));
       this.form.patchValue({
         nombre: this.business.nombre,
         categoriaId: this.business.categoria.id,
@@ -212,7 +264,114 @@ export class NegocioFormModalComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+    for (const pending of this.pendingFiles()) URL.revokeObjectURL(pending.preview);
     this.map?.remove();
+  }
+
+  totalPhotos(): number {
+    return this.existingFotos().length + this.pendingFiles().length;
+  }
+
+  async onPhotosSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const seleccionados = Array.from(input.files ?? []);
+    input.value = '';
+    if (!seleccionados.length || this.photoBusy()) return;
+
+    this.photoError.set('');
+    const validos: File[] = [];
+    for (const file of seleccionados) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        this.photoError.set(`"${file.name}" no es jpg, png o webp.`);
+        continue;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        this.photoError.set(`"${file.name}" supera los 2MB permitidos.`);
+        continue;
+      }
+      validos.push(file);
+    }
+
+    const restantes = this.maxFotos - this.totalPhotos();
+    if (restantes <= 0) {
+      this.photoError.set(`Este negocio ya tiene el máximo de ${this.maxFotos} fotos.`);
+      return;
+    }
+    const aAgregar = validos.slice(0, restantes);
+    if (validos.length > restantes) {
+      this.photoError.set(`Solo se agregaron ${restantes} foto(s): el máximo es ${this.maxFotos} por negocio.`);
+    }
+    if (!aAgregar.length) return;
+
+    if (!this.business) {
+      const nuevas = aAgregar.map((file) => ({ file, preview: URL.createObjectURL(file) }));
+      this.pendingFiles.update((current) => [...current, ...nuevas]);
+      return;
+    }
+
+    this.photoBusy.set(true);
+    for (const file of aAgregar) {
+      try {
+        const creada = await lastValueFrom(this.directorio.subirFotoNegocio(this.business.id, file));
+        this.existingFotos.update((current) => [...current, { id: creada.id, url: creada.url, orden: creada.orden }]);
+      } catch (error) {
+        this.photoError.set(this.getPhotoError(error));
+        break;
+      }
+    }
+    this.photoBusy.set(false);
+  }
+
+  async removeExistingFoto(foto: NegocioFoto): Promise<void> {
+    if (!this.business || this.photoBusy()) return;
+    if (!confirm(`¿Eliminar esta foto del negocio?`)) return;
+    this.photoBusy.set(true);
+    this.photoError.set('');
+    try {
+      await lastValueFrom(this.directorio.eliminarFotoNegocio(this.business.id, foto.id));
+      this.existingFotos.update((current) => current.filter((item) => item.id !== foto.id));
+    } catch (error) {
+      this.photoError.set(this.getPhotoError(error));
+    } finally {
+      this.photoBusy.set(false);
+    }
+  }
+
+  removePendingFile(index: number): void {
+    const current = this.pendingFiles();
+    const target = current[index];
+    if (!target) return;
+    URL.revokeObjectURL(target.preview);
+    this.pendingFiles.set(current.filter((_, i) => i !== index));
+  }
+
+  private async uploadPendingFiles(negocioId: string): Promise<void> {
+    const pendientes = this.pendingFiles();
+    if (!pendientes.length) return;
+    let errores = 0;
+    for (const pending of pendientes) {
+      try {
+        await lastValueFrom(this.directorio.subirFotoNegocio(negocioId, pending.file));
+      } catch {
+        errores += 1;
+      } finally {
+        URL.revokeObjectURL(pending.preview);
+      }
+    }
+    this.pendingFiles.set([]);
+    if (errores > 0) {
+      this.errorMessage.set(`El negocio se creó, pero no se pudieron subir ${errores} foto(s). Ábrelo en Editar para completarlas.`);
+    }
+  }
+
+  private getPhotoError(error: unknown): string {
+    const httpError = error as HttpErrorResponse;
+    const message = httpError?.error?.message;
+    if (typeof message === 'string') return message;
+    if (Array.isArray(message)) return message.join(' ');
+    return httpError?.status === 400
+      ? 'Revisa el formato y tamaño de la foto (jpg, png o webp hasta 2MB, máx. 4 por negocio).'
+      : 'No se pudo procesar la foto. Intenta nuevamente.';
   }
 
   closeOnBackdrop(event: MouseEvent): void {
@@ -275,7 +434,10 @@ export class NegocioFormModalComponent implements AfterViewInit, OnDestroy {
       ? this.directorio.updateNegocio(this.business.id, payload)
       : this.directorio.createNegocio(payload);
     this.subscriptions.add(request.subscribe({
-      next: () => {
+      next: async (created) => {
+        if (!this.business && this.pendingFiles().length) {
+          await this.uploadPendingFiles(created.id);
+        }
         this.saving.set(false);
         this.saved.emit();
       },

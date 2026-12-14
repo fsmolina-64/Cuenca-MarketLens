@@ -1,4 +1,4 @@
-:host { position: absolute; z-index: 2100; top: calc(100% + 10px); right: -72px; display: block; width: 360px; max-width: calc(100vw - 20px); color: #1c1c1c; }
+:host { position: absolute; z-index: 2100; top: calc(100% + 10px); right: 0; display: block; width: min(360px, calc(100vw - 24px)); max-width: calc(100vw - 24px); color: #1c1c1c; }
 *, *::before, *::after { box-sizing: border-box; }
 .notification-panel { display: flex; max-height: min(620px, calc(100vh - 100px)); flex-direction: column; overflow: hidden; border: 1px solid #e7e1d3; border-radius: 9px; background: #faf9f6; box-shadow: 0 16px 42px #14253b26; animation: panel-in .16s ease-out both; }
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 12px; }

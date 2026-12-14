@@ -44,6 +44,11 @@
 .business-visual.service { background: #e8ebee; }
 .business-visual svg { z-index: 1; width: 34px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .business-visual > span { z-index: 1; font: 500 11px 'IBM Plex Sans', sans-serif; }
+.business-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-count { position: absolute; right: 8px; bottom: 8px; z-index: 2; padding: 4px 8px; border-radius: 10px; background: rgba(20,37,59,.82); color: #faf9f6; font-size: 10px; font-weight: 600; }
+.card-rating { display: inline-flex; align-items: center; gap: 5px; color: #5b5f66; font-size: 10px; }
+.card-rating strong { color: #14253b; }
+.rating-stars { color: #c9a227; letter-spacing: 1px; }
 .card-content { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 12px; }
 .business-name { overflow: hidden; color: #14253b; font: 600 14px/1.3 'IBM Plex Sans', sans-serif; text-overflow: ellipsis; }
 .category-name { color: #5b5f66; font-size: 10px; }

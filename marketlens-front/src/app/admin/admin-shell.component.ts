@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -17,7 +17,7 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, RouterOutlet, NotificationPanelComponent, BusinessDetailModalComponent, ReportarFalloModalComponent],
   template: `
-    <div class="admin-layout">
+    <div class="admin-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
       <button class="mobile-menu-toggle" type="button" aria-label="Abrir menú" (click)="menuOpen.update(value => !value)">
         <span></span><span></span><span></span>
       </button>
@@ -26,31 +26,34 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
       <aside class="sidebar" [class.sidebar-open]="menuOpen()">
         <a class="brand" routerLink="/admin/dashboard" (click)="menuOpen.set(false)">
           <img [src]="images.logoPrincipal" alt="">
-          <span><strong>MARKETLENS</strong><small>ADMINISTRACIÓN</small></span>
+          <span class="brand-copy"><strong>MARKETLENS</strong><small>ADMINISTRACIÓN</small></span>
         </a>
+        <button type="button" class="collapse-button" (click)="toggleSidebarCollapse()" [attr.aria-expanded]="!sidebarCollapsed()" [attr.aria-label]="sidebarCollapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'" [title]="sidebarCollapsed() ? 'Expandir menú' : 'Contraer menú'">
+          <span aria-hidden="true">{{ sidebarCollapsed() ? '»' : '«' }}</span><span class="nav-label">{{ sidebarCollapsed() ? 'Expandir' : 'Contraer' }}</span>
+        </button>
         <nav aria-label="Administración">
           <span class="nav-caption">GESTIÓN</span>
           <a routerLink="/admin/dashboard" routerLinkActive="active" (click)="menuOpen.set(false)">
-            <span class="nav-icon">⌂</span>Dashboard
+            <span class="nav-icon">⌂</span><span class="nav-label">Dashboard</span>
           </a>
           <a routerLink="/admin/negocios" routerLinkActive="active" (click)="menuOpen.set(false)">
-            <span class="nav-icon">▦</span>Negocios
+            <span class="nav-icon">▦</span><span class="nav-label">Negocios</span>
           </a>
           <a routerLink="/admin/categorias" routerLinkActive="active" (click)="menuOpen.set(false)">
-            <span class="nav-icon">▤</span>Categorías
+            <span class="nav-icon">▤</span><span class="nav-label">Categorías</span>
           </a>
           <a routerLink="/admin/reportes" routerLinkActive="active" (click)="menuOpen.set(false)">
-            <span class="nav-icon">⚑</span>Reportes de fallo
+            <span class="nav-icon">⚑</span><span class="nav-label">Reportes de fallo</span>
           </a>
           <a routerLink="/admin/usuarios" routerLinkActive="active" (click)="menuOpen.set(false)">
-            <span class="nav-icon">♙</span>Usuarios
+            <span class="nav-icon">♙</span><span class="nav-label">Usuarios</span>
           </a>
           <a routerLink="/admin/auditoria" routerLinkActive="active" (click)="menuOpen.set(false)">
-            <span class="nav-icon">≡</span>Auditoría
+            <span class="nav-icon">≡</span><span class="nav-label">Auditoría</span>
           </a>
           <span class="nav-caption">MODO USUARIO</span>
           <a routerLink="/explorar" routerLinkActive="active" (click)="menuOpen.set(false)">
-            <span class="nav-icon">👤</span>Ver como Usuario
+            <span class="nav-icon">👤</span><span class="nav-label">Ver como Usuario</span>
           </a>
         </nav>
 
@@ -74,14 +77,14 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
                   <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
                   Reportar un fallo
                 </button>
-                <a role="menuitem" class="dropdown-item" routerLink="/terminos" (click)="closeSettings()">
+                <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/terminos')">
                   <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5" /></svg>
                   Términos y condiciones
-                </a>
-                <a role="menuitem" class="dropdown-item" routerLink="/contacto" (click)="closeSettings()">
+                </button>
+                <button type="button" role="menuitem" class="dropdown-item" (click)="openPublicPage('/contacto')">
                   <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
                   Equipo y contacto
-                </a>
+                </button>
                 <div class="dropdown-item language-item" role="menuitem">
                   <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z" /></svg>
                   <span>Idioma</span>
@@ -170,6 +173,17 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
     .language-item { justify-content: space-between; cursor: default; }
     .language-item:hover { background: none; }
     .language-value { margin-left: auto; color: #5b5f66; font-size: 11px; }
+    .sidebar, .main-column { transition: width .22s ease, margin-left .22s ease, padding .22s ease; }
+    .collapse-button { min-height: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 9px 0; padding: 0 12px; border: 1px solid rgba(250,249,246,.18); border-radius: 4px; background: transparent; color: #c2ccd6; font-size: 12px; cursor: pointer; }
+    .collapse-button:hover { background: rgba(250,249,246,.11); color: #fff; }
+    .admin-layout.sidebar-collapsed .sidebar { width: 72px; padding-inline: 10px; }
+    .admin-layout.sidebar-collapsed .main-column { margin-left: 72px; }
+    .admin-layout.sidebar-collapsed .brand-copy, .admin-layout.sidebar-collapsed .account-copy, .admin-layout.sidebar-collapsed .nav-caption, .admin-layout.sidebar-collapsed .nav-label { display: none; }
+    .admin-layout.sidebar-collapsed .brand { justify-content: center; padding-inline: 0; }
+    .admin-layout.sidebar-collapsed nav a { justify-content: center; padding-inline: 0; }
+    .admin-layout.sidebar-collapsed .collapse-button { margin-inline: 0; padding-inline: 0; }
+    .admin-layout.sidebar-collapsed .sidebar-footer { justify-content: center; padding-inline: 0; }
+    .admin-layout.sidebar-collapsed .settings-dropdown { left: calc(100% + 12px); right: auto; bottom: 0; }
     .main-column { min-height: 100dvh; margin-left: 248px; }
     .topbar { position: sticky; z-index: 1000; top: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 30px; border-bottom: 1px solid #e6e3dc; background: #faf9f6; }
     .breadcrumb { display: flex; align-items: center; gap: 11px; color: #7a7d80; font-size: 11px; }
@@ -191,6 +205,17 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
       .content { padding-inline: 22px; }
     }
     @media (max-width: 767px) {
+      .collapse-button { display: none; }
+      .admin-layout.sidebar-collapsed .sidebar { width: min(280px, 84vw); padding: 22px 15px 16px; }
+      .admin-layout.sidebar-collapsed .main-column { margin-left: 0; }
+      .admin-layout.sidebar-collapsed .brand-copy { display: flex; }
+      .admin-layout.sidebar-collapsed .account-copy { display: flex; }
+      .admin-layout.sidebar-collapsed .nav-caption { display: block; }
+      .admin-layout.sidebar-collapsed .nav-label { display: inline; }
+      .admin-layout.sidebar-collapsed .brand { justify-content: flex-start; padding-inline: 9px; }
+      .admin-layout.sidebar-collapsed nav a { justify-content: flex-start; padding-inline: 12px; }
+      .admin-layout.sidebar-collapsed .sidebar-footer { justify-content: flex-start; padding: 15px 5px 0; }
+      .admin-layout.sidebar-collapsed .settings-dropdown { left: auto; right: 0; bottom: calc(100% + 8px); }
       .sidebar { z-index: 1400; width: min(280px, 84vw); transform: translateX(-100%); transition: transform .18s ease; }
       .sidebar.sidebar-open { transform: translateX(0); }
       .sidebar-scrim { position: fixed; z-index: 1300; inset: 0; display: block; border: 0; background: rgba(12,21,31,.45); }
@@ -214,7 +239,6 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificacionesService);
-  private readonly el = inject(ElementRef);
   private readonly subscriptions = new Subscription();
   readonly images = IMAGES;
   readonly unreadCount = toSignal(this.notifications.noLeidasCount$, { initialValue: 0 });
@@ -222,6 +246,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   readonly profileLoading = signal(true);
   readonly profileError = signal('');
   readonly menuOpen = signal(false);
+  readonly sidebarCollapsed = signal(localStorage.getItem('marketlens_admin_sidebar_collapsed') === '1');
   readonly notificationsOpen = signal(false);
   readonly settingsOpen = signal(false);
   readonly reportModalOpen = signal(false);
@@ -272,15 +297,25 @@ export class AdminShellComponent implements OnInit, OnDestroy {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    const target = event.target as Node | null;
-    if (!target || !this.el.nativeElement.contains(target)) {
-      if (this.settingsOpen()) this.closeSettings();
-      if (this.notificationsOpen()) this.notificationsOpen.set(false);
-    }
+    const target = event.target as HTMLElement | null;
+    if (this.settingsOpen() && !target?.closest('.settings-wrap')) this.closeSettings();
+    if (this.notificationsOpen() && !target?.closest('.notification-wrap')) this.notificationsOpen.set(false);
+  }
+
+  toggleSidebarCollapse(): void {
+    this.sidebarCollapsed.update((collapsed) => !collapsed);
+    localStorage.setItem('marketlens_admin_sidebar_collapsed', this.sidebarCollapsed() ? '1' : '0');
+  }
+
+  openPublicPage(path: '/terminos' | '/contacto'): void {
+    sessionStorage.setItem('marketlens_return_url', this.router.url);
+    this.closeSettings();
+    void this.router.navigateByUrl(path);
   }
 
   toggleSettings(): void {
     this.settingsOpen.update((open) => !open);
+    if (this.settingsOpen()) this.notificationsOpen.set(false);
   }
 
   closeSettings(): void {
@@ -294,7 +329,10 @@ export class AdminShellComponent implements OnInit, OnDestroy {
 
   toggleNotifications(): void {
     this.notificationsOpen.update((open) => !open);
-    if (this.notificationsOpen()) this.notifications.refresh();
+    if (this.notificationsOpen()) {
+      this.closeSettings();
+      this.notifications.refresh();
+    }
   }
 
   openBusinessDetail(id: string): void {
@@ -313,6 +351,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   logout(): void {
     localStorage.removeItem('marketlens_token');
     localStorage.removeItem('marketlens_usuario');
+    sessionStorage.removeItem('marketlens_return_url');
     this.notifications.clear();
     this.notificationsOpen.set(false);
     this.closeSettings();
