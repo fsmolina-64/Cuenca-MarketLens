@@ -21,9 +21,6 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
         <span>Plataforma geoanalítica de mercado</span>
       </div>
       <div class="header-actions">
-        @if (isAdminMode()) {
-          <a class="admin-back-button" routerLink="/admin/dashboard">↩ Volver como Administrador</a>
-        }
         <span class="role-label">{{ roleLabel() }}</span>
         <div class="notification-wrap">
           <button
@@ -60,7 +57,7 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
           @if (settingsOpen()) {
             <div class="settings-dropdown" role="menu">
               @if (isAdminMode()) {
-                <a role="menuitem" class="dropdown-item" routerLink="/admin/dashboard" (click)="closeSettings()">
+                <a role="menuitem" class="dropdown-item admin-return-item" routerLink="/admin/dashboard" (click)="closeSettings()">
                   <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
                   Volver como Administrador
                 </a>
@@ -121,8 +118,8 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
       background: #faf9f6;
       box-shadow: 0 1px 0 rgba(20,37,59,.04), 0 10px 24px -18px rgba(20,37,59,.35);
     }
-    .admin-back-button { display: inline-flex; align-items: center; min-height: 30px; padding: 5px 10px; border-radius: 20px; background: #14253b; color: #faf9f6; font-size: 11px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-    .admin-back-button:hover { background: #243b58; }
+    .dropdown-item.admin-return-item { color: #2563eb; font-weight: 600; }
+    .dropdown-item.admin-return-item:hover { background: #eef4ff; }
     .brand { display: flex; width: 52px; height: 48px; align-items: center; flex: 0 0 auto; }
     .brand img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .platform-name { display: flex; flex-direction: column; gap: 3px; }
@@ -165,10 +162,7 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
       .brand { display: none; }
       .settings-wrap { display: none; }
     }
-    /* Móvil: "Volver como Administrador" va dentro del menú del engranaje, no en el header */
-    @media (max-width: 767px) {
-      .admin-back-button { display: none; }
-    }
+    /* "Volver como Administrador" ya no va en el header (ni web ni móvil): va en el engranaje y, en web, en el sidebar */
     @media (max-width: 420px) {
       .geoportal-header { gap: 7px; padding-inline: 8px; }
       .brand { width: 38px; }

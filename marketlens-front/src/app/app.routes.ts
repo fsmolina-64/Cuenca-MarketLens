@@ -26,6 +26,7 @@ export const routes: Routes = [
       { path: 'categorias', loadComponent: () => import('./admin/admin-categorias.component').then((module) => module.AdminCategoriasComponent) },
       { path: 'reportes', loadComponent: () => import('./admin/admin-reportes.component').then((module) => module.AdminReportesComponent) },
       { path: 'usuarios', loadComponent: () => import('./admin/admin-usuarios.component').then((module) => module.AdminUsuariosComponent) },
+      { path: 'perfil', loadComponent: () => import('./perfil/perfil.component').then((module) => module.PerfilComponent) },
       { path: 'auditoria', loadComponent: () => import('./admin/admin-auditoria.component').then((module) => module.AdminAuditoriaComponent) },
       { path: '**', redirectTo: 'negocios' },
     ],

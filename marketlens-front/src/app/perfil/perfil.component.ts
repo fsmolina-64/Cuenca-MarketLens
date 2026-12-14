@@ -126,6 +126,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
         this.originalProfile = updated;
         this.profile.set(updated);
         this.form.patchValue({ username: updated.username });
+        this.emitirActualizacionPerfil(updated);
         this.profileMessage.set('Nombre de usuario actualizado.');
       },
       error: (error: HttpErrorResponse) => {
@@ -208,6 +209,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
         const preview = this.fotoPreview();
         if (preview) URL.revokeObjectURL(preview);
         this.fotoPreview.set(null);
+        this.emitirActualizacionPerfil(updated);
         this.profileMessage.set('Foto de perfil actualizada.');
       },
       error: (error: HttpErrorResponse) => {
@@ -231,6 +233,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
         this.originalProfile = updated;
         this.profile.set(updated);
         this.form.patchValue({ fotoPerfil: '' });
+        this.emitirActualizacionPerfil(updated);
         this.profileMessage.set('Foto de perfil eliminada.');
       },
       error: () => this.profileError.set('No se pudo eliminar la foto de perfil.'),
@@ -257,6 +260,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
         this.originalProfile = updated;
         this.profile.set(updated);
         this.form.patchValue({ fotoPerfil: updated.fotoPerfil ?? '' });
+        this.emitirActualizacionPerfil(updated);
         this.profileMessage.set('Foto de perfil actualizada.');
       },
       error: () => {
@@ -311,6 +315,10 @@ export class PerfilComponent implements OnInit, OnDestroy {
             : 'No se pudo cambiar la contraseña.');
       },
     });
+  }
+
+  private emitirActualizacionPerfil(updated: UsuarioPerfil): void {
+    window.dispatchEvent(new CustomEvent('marketlens-perfil-actualizado', { detail: updated }));
   }
 
   private clearFeedback(): void {

@@ -123,17 +123,19 @@ import { ReportarFalloModalComponent } from '../shared/reportar-fallo-modal.comp
           </nav>
 
           <div class="sidebar-footer">
-            <span class="account-avatar" aria-hidden="true">
-              @if (fotoPerfil()) {
-                <img [src]="fotoPerfil()" alt="">
-              } @else {
-                {{ initials() }}
-              }
-            </span>
-            <span class="account-copy">
-              <strong>{{ username() || 'Mi cuenta' }}</strong>
-              <small>{{ roleLabel() }}</small>
-            </span>
+            <a class="account-link" routerLink="/perfil" aria-label="Ir a mi perfil" title="Mi perfil">
+              <span class="account-avatar" aria-hidden="true">
+                @if (fotoPerfil()) {
+                  <img [src]="fotoPerfil()" alt="">
+                } @else {
+                  {{ initials() }}
+                }
+              </span>
+              <span class="account-copy">
+                <strong>{{ username() || 'Mi cuenta' }}</strong>
+                <small>{{ roleLabel() }}</small>
+              </span>
+            </a>
             <div class="settings-wrap">
               <button type="button" class="settings-button" aria-label="Configuración" aria-haspopup="true" [attr.aria-expanded]="settingsOpen()" (click)="toggleSettings()">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
@@ -141,7 +143,7 @@ import { ReportarFalloModalComponent } from '../shared/reportar-fallo-modal.comp
               @if (settingsOpen()) {
                 <div class="settings-dropdown" role="menu">
                   @if (isAdmin()) {
-                    <a role="menuitem" class="dropdown-item" routerLink="/admin/dashboard" (click)="closeSettings()">
+                    <a role="menuitem" class="dropdown-item admin-return-item" routerLink="/admin/dashboard" (click)="closeSettings()">
                       <svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
                       Volver como Administrador
                     </a>
@@ -436,7 +438,9 @@ import { ReportarFalloModalComponent } from '../shared/reportar-fallo-modal.comp
         border-top: 1px solid rgba(250, 249, 246, .14);
       }
       .shell-frame.rail-expanded .sidebar-footer { justify-content: flex-start; padding: 15px 5px 0; }
-      .account-avatar { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #e7e1d3; color: #14253b; font: 600 11px 'IBM Plex Sans', sans-serif; }
+      .account-link { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; color: inherit; text-decoration: none; }
+      .account-link:hover .account-avatar { box-shadow: 0 0 0 2px rgba(250,249,246,.35); }
+      .account-avatar { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #e7e1d3; color: #14253b; font: 600 11px 'IBM Plex Sans', sans-serif; transition: box-shadow .15s ease; }
       .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
       .account-copy { display: none; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
       .shell-frame.rail-expanded .account-copy { display: flex; }
@@ -451,6 +455,8 @@ import { ReportarFalloModalComponent } from '../shared/reportar-fallo-modal.comp
       .shell-frame:not(.rail-expanded) .settings-dropdown { left: calc(100% + 12px); right: auto; bottom: 0; }
       .dropdown-item { display: flex; width: 100%; align-items: center; gap: 9px; padding: 9px 10px; border: 0; border-radius: 5px; background: none; color: #1c1c1c; font: 400 12px Inter, sans-serif; text-decoration: none; text-align: left; cursor: pointer; }
       .dropdown-item:hover { background: #f1eee7; }
+      .dropdown-item.admin-return-item { color: #2563eb; font-weight: 600; }
+      .dropdown-item.admin-return-item:hover { background: #eef4ff; }
       .dropdown-item.danger { color: #a7463e; }
       .item-icon { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
       .language-item { justify-content: space-between; cursor: default; }
@@ -560,6 +566,14 @@ export class UserShellComponent implements OnInit, OnDestroy {
   @HostListener('document:keydown.escape')
   closeSettingsOnEscape(): void {
     if (this.settingsOpen()) this.closeSettings();
+  }
+
+  @HostListener('window:marketlens-perfil-actualizado', ['$event'])
+  onPerfilActualizado(event: Event): void {
+    const detail = (event as CustomEvent<{ username?: string; fotoPerfil?: string | null }>).detail;
+    if (!detail) return;
+    if (detail.username) this.username.set(detail.username);
+    if ('fotoPerfil' in detail) this.fotoPerfil.set(detail.fotoPerfil ?? null);
   }
 
   @HostListener('document:click', ['$event'])

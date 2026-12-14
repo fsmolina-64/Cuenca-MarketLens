@@ -51,6 +51,9 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
           <a routerLink="/admin/auditoria" routerLinkActive="active" (click)="menuOpen.set(false)">
             <span class="nav-icon">≡</span><span class="nav-label">Auditoría</span>
           </a>
+          <a routerLink="/admin/perfil" routerLinkActive="active" (click)="menuOpen.set(false)">
+            <span class="nav-icon">◎</span><span class="nav-label">Perfil</span>
+          </a>
           <span class="nav-caption">MODO USUARIO</span>
           <a routerLink="/explorar" routerLinkActive="active" (click)="menuOpen.set(false)">
             <span class="nav-icon">👤</span><span class="nav-label">Ver como Usuario</span>
@@ -58,11 +61,15 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
         </nav>
 
         <div class="sidebar-footer">
-          <span class="account-avatar" aria-hidden="true">{{ initials() }}</span>
-          <span class="account-copy">
-            @if (username()) { <strong>{{ username() }}</strong> } @else if (profileLoading()) { <strong>Cargando cuenta…</strong> } @else { <strong>Cuenta admin</strong> }
-            <small>Administrador</small>
-          </span>
+          <a class="account-link" routerLink="/admin/perfil" (click)="menuOpen.set(false)" aria-label="Ir a mi perfil" title="Mi perfil">
+            <span class="account-avatar" aria-hidden="true">
+              @if (fotoPerfil()) { <img [src]="fotoPerfil()" alt=""> } @else { {{ initials() }} }
+            </span>
+            <span class="account-copy">
+              @if (username()) { <strong>{{ username() }}</strong> } @else if (profileLoading()) { <strong>Cargando cuenta…</strong> } @else { <strong>Cuenta admin</strong> }
+              <small>Administrador</small>
+            </span>
+          </a>
           <div class="settings-wrap">
             <button type="button" class="settings-button" aria-label="Configuración" aria-haspopup="true" [attr.aria-expanded]="settingsOpen()" (click)="toggleSettings()">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
@@ -161,7 +168,10 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
     nav a.active { box-shadow: inset 2px 0 #e7e1d3; }
     .nav-icon { width: 19px; color: #bdc9d6; text-align: center; font-size: 17px; }
     .sidebar-footer { display: flex; align-items: center; gap: 9px; margin-top: auto; padding: 15px 5px 0; border-top: 1px solid rgba(250,249,246,.14); }
-    .account-avatar { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 50%; background: #e7e1d3; color: #14253b; font: 600 11px 'IBM Plex Sans', sans-serif; }
+    .account-link { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; color: inherit; text-decoration: none; }
+    .account-link:hover .account-avatar { box-shadow: 0 0 0 2px rgba(250,249,246,.35); }
+    .account-avatar { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #e7e1d3; color: #14253b; font: 600 11px 'IBM Plex Sans', sans-serif; transition: box-shadow .15s ease; }
+    .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .account-copy { flex: 1; }
     .account-copy strong { overflow: hidden; color: #faf9f6; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
     .account-copy small { color: #9eacbb; font-size: 9px; }
@@ -223,10 +233,10 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
       .sidebar { z-index: 1400; width: min(280px, 84vw); transform: translateX(-100%); transition: transform .18s ease; }
       .sidebar.sidebar-open { transform: translateX(0); }
       .sidebar-scrim { position: fixed; z-index: 1300; inset: 0; display: block; border: 0; background: rgba(12,21,31,.45); }
-      .main-column { margin-left: 0; padding-top: 54px; }
-      .mobile-menu-toggle { position: fixed; z-index: 1100; top: 10px; left: 12px; width: 36px; height: 34px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 7px; border: 1px solid #dedbd4; border-radius: 4px; background: #faf9f6; cursor: pointer; }
+      .main-column { margin-left: 0; padding-top: 60px; }
+      .mobile-menu-toggle { position: fixed; z-index: 1100; top: 13px; left: 12px; width: 36px; height: 34px; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 7px; border: 1px solid #dedbd4; border-radius: 4px; background: #faf9f6; cursor: pointer; }
       .mobile-menu-toggle span { height: 1.5px; background: #14253b; }
-      .topbar { top: 54px; height: 56px; padding-inline: 14px; }
+      .topbar { position: fixed; top: 0; right: 0; left: 0; z-index: 1000; height: 60px; padding: 0 14px 0 56px; }
       .breadcrumb { gap: 7px; font-size: 10px; }
       .topbar-actions { gap: 8px; }
       .scope-label { font-size: 9px; }
@@ -247,6 +257,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   readonly images = IMAGES;
   readonly unreadCount = toSignal(this.notifications.noLeidasCount$, { initialValue: 0 });
   readonly username = signal('');
+  readonly fotoPerfil = signal<string | null>(null);
   readonly profileLoading = signal(true);
   readonly profileError = signal('');
   readonly menuOpen = signal(false);
@@ -262,6 +273,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
     if (this.router.url.startsWith('/admin/reportes')) return 'Reportes de fallo';
     if (this.router.url.startsWith('/admin/dashboard')) return 'Dashboard General';
     if (this.router.url.startsWith('/admin/auditoria')) return 'Auditoría';
+    if (this.router.url.startsWith('/admin/perfil')) return 'Perfil';
     return 'Negocios';
   }
 
@@ -274,6 +286,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
           return;
         }
         this.username.set(profile.username);
+        this.fotoPerfil.set(profile.fotoPerfil);
         this.profileLoading.set(false);
       },
       error: (error: HttpErrorResponse) => {
@@ -297,6 +310,14 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   closeSettingsOnEscape(): void {
     if (this.settingsOpen()) this.closeSettings();
     if (this.notificationsOpen()) this.notificationsOpen.set(false);
+  }
+
+  @HostListener('window:marketlens-perfil-actualizado', ['$event'])
+  onPerfilActualizado(event: Event): void {
+    const detail = (event as CustomEvent<{ username?: string; fotoPerfil?: string | null }>).detail;
+    if (!detail) return;
+    if (detail.username) this.username.set(detail.username);
+    if ('fotoPerfil' in detail) this.fotoPerfil.set(detail.fotoPerfil ?? null);
   }
 
   @HostListener('document:click', ['$event'])
