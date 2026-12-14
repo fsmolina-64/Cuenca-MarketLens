@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, input } from '@angular/core';
 import { SiteFooterComponent } from '../shared/site-footer.component';
 import { SiteHeaderComponent } from '../shared/site-header.component';
 

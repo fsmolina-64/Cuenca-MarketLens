@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteFooterComponent } from '../shared/site-footer.component';
 import { SiteHeaderComponent } from '../shared/site-header.component';

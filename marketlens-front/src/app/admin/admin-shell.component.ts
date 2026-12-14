@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -47,6 +47,10 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
           </a>
           <a routerLink="/admin/auditoria" routerLinkActive="active" (click)="menuOpen.set(false)">
             <span class="nav-icon">≡</span>Auditoría
+          </a>
+          <span class="nav-caption">MODO USUARIO</span>
+          <a routerLink="/explorar" routerLinkActive="active" (click)="menuOpen.set(false)">
+            <span class="nav-icon">👤</span>Ver como Usuario
           </a>
         </nav>
 
@@ -210,6 +214,7 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificacionesService);
+  private readonly el = inject(ElementRef);
   private readonly subscriptions = new Subscription();
   readonly images = IMAGES;
   readonly unreadCount = toSignal(this.notifications.noLeidasCount$, { initialValue: 0 });
@@ -263,6 +268,15 @@ export class AdminShellComponent implements OnInit, OnDestroy {
   closeSettingsOnEscape(): void {
     if (this.settingsOpen()) this.closeSettings();
     if (this.notificationsOpen()) this.notificationsOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as Node | null;
+    if (!target || !this.el.nativeElement.contains(target)) {
+      if (this.settingsOpen()) this.closeSettings();
+      if (this.notificationsOpen()) this.notificationsOpen.set(false);
+    }
   }
 
   toggleSettings(): void {

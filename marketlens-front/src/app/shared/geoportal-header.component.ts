@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { IMAGES } from '../../assets/images/images.constants';
@@ -160,6 +160,7 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
 export class GeoportalHeaderComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly notificaciones = inject(NotificacionesService);
+  private readonly el = inject(ElementRef);
   readonly images = IMAGES;
   readonly roleLabel = signal(this.readRole());
   readonly unreadCount = toSignal(this.notificaciones.noLeidasCount$, { initialValue: 0 });
@@ -180,6 +181,15 @@ export class GeoportalHeaderComponent implements OnInit, OnDestroy {
   closeNotificationsOnEscape(): void {
     if (this.notificationsOpen()) this.closeNotifications();
     if (this.settingsOpen()) this.closeSettings();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as Node | null;
+    if (!target || !this.el.nativeElement.contains(target)) {
+      if (this.settingsOpen()) this.closeSettings();
+      if (this.notificationsOpen()) this.closeNotifications();
+    }
   }
 
   toggleSettings(): void {

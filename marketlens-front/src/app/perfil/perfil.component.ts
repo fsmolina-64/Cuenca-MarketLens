@@ -5,6 +5,8 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ActualizarPerfil, AuthService, UsuarioPerfil } from '../auth/auth.service';
 
+type EditMode = 'username' | 'email' | 'foto' | 'password' | null;
+
 @Component({
   selector: 'app-perfil',
   standalone: true,
@@ -19,6 +21,7 @@ export class PerfilComponent implements OnInit {
   readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30), Validators.pattern(/^[a-zA-Z0-9_]+$/)]],
     email: ['', [Validators.required, Validators.email]],
+    fotoPerfil: [''],
     currentPassword: [''],
     newPassword: ['', Validators.minLength(8)],
     confirmPassword: [''],
@@ -26,12 +29,12 @@ export class PerfilComponent implements OnInit {
   readonly profile = signal<UsuarioPerfil | null>(null);
   readonly loading = signal(true);
   readonly loadError = signal('');
-  readonly saving = signal(false);
+  readonly saving = signal<EditMode>(null);
   readonly profileMessage = signal('');
   readonly profileError = signal('');
   readonly passwordMessage = signal('');
   readonly passwordError = signal('');
-  readonly passwordSubmitted = signal(false);
+  readonly cooldownMessage = signal('');
 
   private originalProfile: UsuarioPerfil | null = null;
 
@@ -40,7 +43,14 @@ export class PerfilComponent implements OnInit {
       next: (profile) => {
         this.originalProfile = profile;
         this.profile.set(profile);
-        this.form.patchValue({ username: profile.username, email: profile.email });
+        this.form.patchValue({
+          username: profile.username,
+          email: profile.email,
+          fotoPerfil: profile.fotoPerfil ?? '',
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: '',
+        });
         this.loading.set(false);
       },
       error: (error: HttpErrorResponse) => {
@@ -68,120 +78,175 @@ export class PerfilComponent implements OnInit {
 
   resetFields(): void {
     if (!this.originalProfile) return;
-    this.form.reset({
+    this.form.patchValue({
       username: this.originalProfile.username,
       email: this.originalProfile.email,
+      fotoPerfil: this.originalProfile.fotoPerfil ?? '',
       currentPassword: '',
       newPassword: '',
       confirmPassword: '',
     });
-    this.passwordSubmitted.set(false);
     this.clearFeedback();
   }
 
-  saveChanges(): void {
-    const original = this.originalProfile;
-    if (!original || this.saving()) return;
+  private setSaving(mode: EditMode, value: boolean): void {
+    if (value) this.saving.set(mode);
+    else if (this.saving() === mode) this.saving.set(null);
+  }
 
+  saveUsername(): void {
+    const original = this.originalProfile;
+    if (!original) return;
     this.clearFeedback();
-    this.passwordSubmitted.set(true);
+    this.saving.set('username');
 
     const values = this.form.getRawValue();
-    const profileChanges: ActualizarPerfil = {};
-    if (values.username !== original.username) profileChanges.username = values.username;
-    if (values.email !== original.email) profileChanges.email = values.email;
-    const profileChanged = Object.keys(profileChanges).length > 0;
-    const validProfile = this.form.controls.username.valid && this.form.controls.email.valid;
-
-    if (profileChanged && !validProfile) {
-      this.profileError.set('Revisa el nombre de usuario y el correo electrónico.');
-    }
-
-    const passwordFields = [values.currentPassword, values.newPassword, values.confirmPassword];
-    const passwordRequested = passwordFields.some((value) => value.length > 0);
-    let passwordValid = false;
-    if (passwordRequested) {
-      if (passwordFields.some((value) => value.length === 0)) {
-        this.passwordError.set('Completa los tres campos para cambiar la contraseña.');
-      } else if (values.newPassword.length < 8) {
-        this.passwordError.set('La nueva contraseña debe tener al menos 8 caracteres.');
-      } else if (values.newPassword !== values.confirmPassword) {
-        this.passwordError.set('La confirmación no coincide con la nueva contraseña.');
-      } else {
-        passwordValid = true;
-      }
-    }
-
-    const saveProfile = profileChanged && validProfile;
-    const savePassword = passwordRequested && passwordValid;
-    if (!saveProfile && !savePassword) {
-      if (!profileChanged && !passwordRequested) this.profileMessage.set('No hay cambios para guardar.');
+    const newUsername = values.username.trim();
+    if (!newUsername || newUsername === original.username) {
+      this.saving.set(null);
+      this.profileMessage.set('No hay cambios en el nombre de usuario.');
       return;
     }
 
-    this.saving.set(true);
-    let pending = Number(saveProfile) + Number(savePassword);
-    let passwordUpdated = false;
-    const finish = () => {
-      pending -= 1;
-      if (pending !== 0) return;
-      if (!passwordUpdated) {
-        this.saving.set(false);
-        return;
-      }
-
-      this.auth.obtenerPerfil()
-        .pipe(finalize(() => this.saving.set(false)))
-        .subscribe({
-          next: (updated) => {
-            this.originalProfile = updated;
-            this.profile.set(updated);
-          },
-          error: () => this.profileError.set('La contraseña se actualizó, pero no se pudo refrescar la fecha del perfil.'),
-        });
-    };
-
-    if (saveProfile) {
-      this.auth.actualizarPerfil(profileChanges)
-        .pipe(finalize(finish))
-        .subscribe({
-          next: (updated) => {
-            this.originalProfile = updated;
-            this.profile.set(updated);
-            this.form.patchValue({ username: updated.username, email: updated.email });
-            this.profileMessage.set('La información de usuario se actualizó correctamente.');
-          },
-          error: (error: HttpErrorResponse) => {
-            this.profileError.set(error.status === 409
-              ? 'Ese nombre de usuario o correo ya está en uso.'
-              : 'No se pudo actualizar la información de usuario.');
-          },
-        });
+    if (!this.form.controls.username.valid) {
+      this.profileError.set('Usa entre 3 y 30 caracteres: letras, números o guion bajo.');
+      this.saving.set(null);
+      return;
     }
 
-    if (savePassword) {
-      this.auth.cambiarContrasena({
-        currentPassword: values.currentPassword,
-        newPassword: values.newPassword,
-      })
-        .pipe(finalize(finish))
-        .subscribe({
-          next: () => {
-            passwordUpdated = true;
-            this.form.patchValue({ currentPassword: '', newPassword: '', confirmPassword: '' });
-            this.passwordSubmitted.set(false);
-            this.passwordMessage.set('La contraseña se actualizó correctamente.');
-          },
-          error: (error: HttpErrorResponse) => {
-            const message = error.error?.message;
-            this.passwordError.set(Array.isArray(message)
-              ? message.join(' ')
-              : typeof message === 'string'
-                ? message
-                : 'No se pudo cambiar la contraseña.');
-          },
-        });
+    const dto: ActualizarPerfil = { username: newUsername };
+    this.auth.actualizarPerfil(dto).pipe(finalize(() => this.saving.set(null))).subscribe({
+      next: (updated) => {
+        this.originalProfile = updated;
+        this.profile.set(updated);
+        this.form.patchValue({ username: updated.username });
+        this.profileMessage.set('Nombre de usuario actualizado.');
+      },
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 400 && error.error?.message) {
+          this.cooldownMessage.set(error.error.message);
+          this.profileError.set('');
+        } else if (error.status === 409) {
+          this.profileError.set('Ese nombre de usuario ya está en uso.');
+        } else {
+          this.profileError.set('No se pudo actualizar el nombre de usuario.');
+        }
+      },
+    });
+  }
+
+  saveEmail(): void {
+    const original = this.originalProfile;
+    if (!original) return;
+    this.clearFeedback();
+    this.saving.set('email');
+
+    const values = this.form.getRawValue();
+    const newEmail = values.email.trim();
+    if (!newEmail || newEmail === original.email) {
+      this.saving.set(null);
+      this.profileMessage.set('No hay cambios en el correo electrónico.');
+      return;
     }
+
+    if (!this.form.controls.email.valid) {
+      this.profileError.set('Ingresa un correo electrónico válido.');
+      this.saving.set(null);
+      return;
+    }
+
+    const dto: ActualizarPerfil = { email: newEmail };
+    this.auth.actualizarPerfil(dto).pipe(finalize(() => this.saving.set(null))).subscribe({
+      next: (updated) => {
+        this.originalProfile = updated;
+        this.profile.set(updated);
+        this.form.patchValue({ email: updated.email });
+        this.profileMessage.set('Correo electrónico actualizado.');
+      },
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 409) {
+          this.profileError.set('Ese correo ya está registrado.');
+        } else {
+          this.profileError.set('No se pudo actualizar el correo.');
+        }
+      },
+    });
+  }
+
+  saveFotoPerfil(): void {
+    const original = this.originalProfile;
+    if (!original) return;
+    this.clearFeedback();
+    this.saving.set('foto');
+
+    const values = this.form.getRawValue();
+    const nuevaFoto = values.fotoPerfil.trim() || null;
+    if (nuevaFoto === original.fotoPerfil) {
+      this.saving.set(null);
+      this.profileMessage.set('No hay cambios en la foto de perfil.');
+      return;
+    }
+
+    const dto: ActualizarPerfil = { fotoPerfil: nuevaFoto };
+    this.auth.actualizarPerfil(dto).pipe(finalize(() => this.saving.set(null))).subscribe({
+      next: (updated) => {
+        this.originalProfile = updated;
+        this.profile.set(updated);
+        this.form.patchValue({ fotoPerfil: updated.fotoPerfil ?? '' });
+        this.profileMessage.set('Foto de perfil actualizada.');
+      },
+      error: () => {
+        this.profileError.set('No se pudo actualizar la foto de perfil.');
+      },
+    });
+  }
+
+  savePassword(): void {
+    const values = this.form.getRawValue();
+    this.clearFeedback();
+    this.saving.set('password');
+
+    const passwordFields = [values.currentPassword, values.newPassword, values.confirmPassword];
+    const passwordRequested = passwordFields.some((value) => value.length > 0);
+
+    if (!passwordRequested) {
+      this.saving.set(null);
+      this.passwordError.set('Completa los tres campos para cambiar la contraseña.');
+      return;
+    }
+    if (passwordFields.some((value) => value.length === 0)) {
+      this.passwordError.set('Completa los tres campos para cambiar la contraseña.');
+      this.saving.set(null);
+      return;
+    }
+    if (values.newPassword.length < 8) {
+      this.passwordError.set('La nueva contraseña debe tener al menos 8 caracteres.');
+      this.saving.set(null);
+      return;
+    }
+    if (values.newPassword !== values.confirmPassword) {
+      this.passwordError.set('La confirmación no coincide con la nueva contraseña.');
+      this.saving.set(null);
+      return;
+    }
+
+    this.auth.cambiarContrasena({
+      currentPassword: values.currentPassword,
+      newPassword: values.newPassword,
+    }).pipe(finalize(() => this.saving.set(null))).subscribe({
+      next: () => {
+        this.form.patchValue({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        this.passwordMessage.set('La contraseña se actualizó correctamente.');
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = error.error?.message;
+        this.passwordError.set(Array.isArray(message)
+          ? message.join(' ')
+          : typeof message === 'string'
+            ? message
+            : 'No se pudo cambiar la contraseña.');
+      },
+    });
   }
 
   private clearFeedback(): void {
@@ -189,5 +254,6 @@ export class PerfilComponent implements OnInit {
     this.profileError.set('');
     this.passwordMessage.set('');
     this.passwordError.set('');
+    this.cooldownMessage.set('');
   }
 }

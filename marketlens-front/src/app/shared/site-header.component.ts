@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, OnDestroy, signal } from '@angular/core';
+import { Component, HostListener, Input, inject, OnDestroy, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IMAGES } from '../../assets/images/images.constants';
 
@@ -17,23 +17,28 @@ const SCROLL_SHADOW_THRESHOLD = 12;
       <a class="brand" routerLink="/" aria-label="Cuenca MarketLens, inicio">
         <img [src]="images.logoPrincipal" alt="Cuenca MarketLens">
       </a>
-      <button class="menu-toggle" type="button" (click)="toggleMenu()"
-        [attr.aria-expanded]="menuOpen()" aria-label="Abrir menú">
-        <span></span><span></span><span></span>
-      </button>
+      @if (!limpio) {
+        <button class="menu-toggle" type="button" (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen()" aria-label="Abrir menú">
+          <span></span><span></span><span></span>
+        </button>
+      }
       <nav class="header-nav" [class.is-open]="menuOpen()" aria-label="Navegación principal">
         <a routerLink="/" fragment="inicio" (click)="closeMenu()">Inicio</a>
         <a routerLink="/alcance" (click)="closeMenu()">Alcance</a>
         <a routerLink="/contacto" fragment="equipo" (click)="closeMenu()">Equipo - Contacto</a>
         <a routerLink="/terminos" (click)="closeMenu()">Términos</a>
-        @if (!isLoginPage()) {
+        @if (!limpio && !isLoginPage()) {
           <a class="login-link" routerLink="/login" (click)="closeMenu()">Iniciar sesión</a>
         }
-        @if (!isRegisterPage()) {
+        @if (!limpio && !isRegisterPage()) {
           <a class="button button-dark header-cta" routerLink="/registro" (click)="closeMenu()">Regístrate <span aria-hidden="true">↗</span></a>
         }
-        @if (!isAdminPage()) {
+        @if (!limpio && !isAdminPage()) {
           <a class="admin-link" routerLink="/admin/login" (click)="closeMenu()">Acceso administrativo</a>
+        }
+        @if (limpio) {
+          <a class="button button-dark header-cta" routerLink="/" (click)="closeMenu()">Regresar <span aria-hidden="true">↩</span></a>
         }
       </nav>
     </header>
@@ -164,6 +169,7 @@ export class SiteHeaderComponent implements OnDestroy {
   readonly images = IMAGES;
   readonly menuOpen = signal(false);
   readonly scrolled = signal(false);
+  @Input() limpio = false;
   private readonly router = inject(Router);
 
   private lastScrollY = 0;
