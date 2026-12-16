@@ -1,0 +1,931 @@
+[
+  {
+    "osmId": 1756114557,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8879309,
+    "lng": -79.0121795,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "shop": "convenience"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 3073719594,
+    "osmTipo": "node",
+    "nombre": "Distribuidora CODISPRA CIA. LTDA.",
+    "categoriaSugerida": "Tienda de abarrotes",
+    "lat": -2.8844707,
+    "lng": -79.0094363,
+    "direccion": "Avenida Abelardo J. Andrade 4-41",
+    "telefono": "072828987",
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:housenumber": "4-41",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "brand": "Unilever",
+      "description": "Distribuidor de Productos de UNILEVER",
+      "name": "Distribuidora CODISPRA CIA. LTDA.",
+      "phone": "072828987",
+      "shop": "convenience"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 3706011025,
+    "osmTipo": "node",
+    "nombre": "Lavadora Splash",
+    "categoriaSugerida": "Lavandería",
+    "lat": -2.8813035,
+    "lng": -79.0199638,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "name": "Lavadora Splash",
+      "shop": "laundry"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4040711721,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8809624,
+    "lng": -79.0176277,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "shop": "convenience"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 4040739454,
+    "osmTipo": "node",
+    "nombre": "Rico pan",
+    "categoriaSugerida": "Panadería",
+    "lat": -2.8809787,
+    "lng": -79.0178037,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "name": "Rico pan",
+      "shop": "bakery"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4127028696,
+    "osmTipo": "node",
+    "nombre": "Pizza Nostra",
+    "categoriaSugerida": "Comida rápida",
+    "lat": -2.8838035,
+    "lng": -79.0169503,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "fast_food",
+      "name": "Pizza Nostra",
+      "opening_hours": "Mo-Su 17:00-23:00"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4127070491,
+    "osmTipo": "node",
+    "nombre": "El Punto del Sabor",
+    "categoriaSugerida": "Panadería",
+    "lat": -2.883725,
+    "lng": -79.0166311,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "check_date:opening_hours": "2022-04-29",
+      "name": "El Punto del Sabor",
+      "opening_hours": "Mo-Su 06:00-23:00",
+      "shop": "bakery"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4127070591,
+    "osmTipo": "node",
+    "nombre": "Cruz Azul",
+    "categoriaSugerida": "Farmacia",
+    "lat": -2.883916,
+    "lng": -79.0161156,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "pharmacy",
+      "name": "Cruz Azul"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4156354924,
+    "osmTipo": "node",
+    "nombre": "Automotriz Bravo",
+    "categoriaSugerida": "Taller mecánico",
+    "lat": -2.8836074,
+    "lng": -79.0081458,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "010105",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "name": "Automotriz Bravo",
+      "opening_hours": "08:00-12:00, 14:00-18:00",
+      "shop": "car_repair"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4203575132,
+    "osmTipo": "node",
+    "nombre": "Taller Automotriz",
+    "categoriaSugerida": "Taller mecánico",
+    "lat": -2.8849804,
+    "lng": -79.0092155,
+    "direccion": "Humboldt",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:street": "Humboldt",
+      "name": "Taller Automotriz",
+      "shop": "car_repair"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4587587291,
+    "osmTipo": "node",
+    "nombre": "Miel de abeja y apiterapia",
+    "categoriaSugerida": "Taller mecánico",
+    "lat": -2.8849918,
+    "lng": -79.0122297,
+    "direccion": "Avenida Abelardo J. Andrade 12-30",
+    "telefono": "0980981941",
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:housenumber": "12-30",
+      "addr:postcode": "583",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "email": "jaflo84@hotmail.com",
+      "internet_access": "wlan",
+      "name": "Miel de abeja y apiterapia",
+      "name:en": "Honney",
+      "name:es": "Miel de abeja y apiterapia",
+      "opening_hours": "Mo-Su 09:00-14:00, 15:00-20:00, 21:00-22:00",
+      "operator": "javier flores",
+      "phone": "0980981941",
+      "shop": "car_repair"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4590934789,
+    "osmTipo": "node",
+    "nombre": "MaxDentist",
+    "categoriaSugerida": "Consultorio médico/odontológico",
+    "lat": -2.885828,
+    "lng": -79.0148868,
+    "direccion": "Nuño de Valderrama",
+    "telefono": "0999291170",
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:postcode": "010101",
+      "addr:street": "Nuño de Valderrama",
+      "amenity": "dentist",
+      "email": "jonathanmax_7@hotmail.com",
+      "internet_access": "wlan",
+      "name": "MaxDentist",
+      "name:en": "MaxDentist",
+      "name:es": "MaxDentist",
+      "opening_hours": "Mo-Su 07:00-15:30",
+      "phone": "0999291170"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4951755621,
+    "osmTipo": "node",
+    "nombre": "MaxDentist",
+    "categoriaSugerida": "Consultorio médico/odontológico",
+    "lat": -2.8856498,
+    "lng": -79.0148637,
+    "direccion": "Avenida Del Chofer",
+    "telefono": "0999291170",
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:postcode": "01001",
+      "addr:street": "Avenida Del Chofer",
+      "amenity": "dentist",
+      "email": "maxdentist-@hotmail.com",
+      "internet_access": "wlan",
+      "name": "MaxDentist",
+      "name:en": "MaxDentist",
+      "name:es": "MaxDentist",
+      "opening_hours": "Mo-Su 20:00-08:00",
+      "phone": "0999291170"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 4954021321,
+    "osmTipo": "node",
+    "nombre": "Maggie's Coffe",
+    "categoriaSugerida": "Cafetería",
+    "lat": -2.881834,
+    "lng": -79.0214848,
+    "direccion": "Avenida Abelardo J. Andrade 0000",
+    "telefono": "0984387014",
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:housenumber": "0000",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "amenity": "cafe",
+      "cuisine": "coffee_shop",
+      "name": "Maggie's Coffe",
+      "opening_hours": "We-Su 15:00-21:00",
+      "phone": "0984387014"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 5005133475,
+    "osmTipo": "node",
+    "nombre": "Cooperativa Jardín Azuayo",
+    "categoriaSugerida": "Banco/cooperativa",
+    "lat": -2.8836709,
+    "lng": -79.0167783,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "010105",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "amenity": "bank",
+      "atm": "no",
+      "drive_through": "no",
+      "name": "Cooperativa Jardín Azuayo",
+      "opening_hours": "Mo-Fr 08:15-16:00; Sa-Su 08:30-12:30",
+      "operator": "Cooperativa Jardín Azuayo"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 5192388621,
+    "osmTipo": "node",
+    "nombre": "España",
+    "categoriaSugerida": "Panadería",
+    "lat": -2.8815378,
+    "lng": -79.0170296,
+    "direccion": "Pucará",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:street": "Pucará",
+      "internet_access": "wlan",
+      "name": "España",
+      "opening_hours": "24/7",
+      "shop": "bakery"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 5290519829,
+    "osmTipo": "node",
+    "nombre": "Servimerchan",
+    "categoriaSugerida": "Taller mecánico",
+    "lat": -2.8876828,
+    "lng": -79.0145925,
+    "direccion": "Avenida Del Chofer 5-12",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:housenumber": "5-12",
+      "addr:street": "Avenida Del Chofer",
+      "name": "Servimerchan",
+      "opening_hours": "Mo-Sa 08:30-13:00, 14:00-18:00",
+      "shop": "car_repair"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 5311202421,
+    "osmTipo": "node",
+    "nombre": "Mecánicos automotrices",
+    "categoriaSugerida": "Taller mecánico",
+    "lat": -2.8801003,
+    "lng": -79.0137337,
+    "direccion": "Pedro Lopez De Argudo",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:street": "Pedro Lopez De Argudo",
+      "name": "Mecánicos automotrices",
+      "shop": "car_repair"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 5607713422,
+    "osmTipo": "node",
+    "nombre": "Tecnoproducción",
+    "categoriaSugerida": "Taller mecánico",
+    "lat": -2.8806957,
+    "lng": -79.0207101,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "name": "Tecnoproducción",
+      "shop": "car_repair"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 5914859185,
+    "osmTipo": "node",
+    "nombre": "Encebollados el mono",
+    "categoriaSugerida": "Restaurante",
+    "lat": -2.8821829,
+    "lng": -79.0242327,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "restaurant",
+      "name": "Encebollados el mono"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 8432087556,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8839027,
+    "lng": -79.0161642,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "veterinary"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 8432087558,
+    "osmTipo": "node",
+    "nombre": "Pollo del Horno",
+    "categoriaSugerida": "Comida rápida",
+    "lat": -2.8839601,
+    "lng": -79.0165905,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "fast_food",
+      "cuisine": "wings;fries",
+      "name": "Pollo del Horno"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 8432087561,
+    "osmTipo": "node",
+    "nombre": "Carlito's",
+    "categoriaSugerida": "Tienda de abarrotes",
+    "lat": -2.8843408,
+    "lng": -79.0160645,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "name": "Carlito's",
+      "shop": "convenience"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 8432087562,
+    "osmTipo": "node",
+    "nombre": "Farmacias Familias",
+    "categoriaSugerida": "Farmacia",
+    "lat": -2.8843461,
+    "lng": -79.0160362,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "pharmacy",
+      "dispensing": "yes",
+      "healthcare": "pharmacy",
+      "name": "Farmacias Familias"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 8432087563,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8843562,
+    "lng": -79.0160086,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "shop": "bakery"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 8432087565,
+    "osmTipo": "node",
+    "nombre": "Papelaria de Leonora",
+    "categoriaSugerida": "Bazar/papelería",
+    "lat": -2.8842528,
+    "lng": -79.0157507,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "name": "Papelaria de Leonora",
+      "operator": "Leonora",
+      "shop": "stationery"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 9556582017,
+    "osmTipo": "node",
+    "nombre": "Mass gym",
+    "categoriaSugerida": "Gimnasio",
+    "lat": -2.8845388,
+    "lng": -79.0157591,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "leisure": "fitness_centre",
+      "name": "Mass gym"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14295460323,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8839137,
+    "lng": -79.0089716,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "shop": "car_repair"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 14295460367,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.88426,
+    "lng": -79.0097708,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "shop": "car_repair"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 14297431329,
+    "osmTipo": "node",
+    "nombre": "Los tacos Las Chenchas",
+    "categoriaSugerida": "Restaurante",
+    "lat": -2.8840035,
+    "lng": -79.0074287,
+    "direccion": "Humboldt",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "010105",
+      "addr:street": "Humboldt",
+      "amenity": "restaurant",
+      "cuisine": "mexican",
+      "name": "Los tacos Las Chenchas"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14297800343,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8864586,
+    "lng": -79.0122358,
+    "direccion": "Humboldt",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "583",
+      "addr:street": "Humboldt",
+      "shop": "convenience"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 14297849883,
+    "osmTipo": "node",
+    "nombre": "Marley Shop",
+    "categoriaSugerida": "Tienda de ropa",
+    "lat": -2.8844837,
+    "lng": -79.0097027,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "583",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "name": "Marley Shop",
+      "shop": "clothes"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14297849884,
+    "osmTipo": "node",
+    "nombre": "Arcadia",
+    "categoriaSugerida": "Consultorio médico/odontológico",
+    "lat": -2.8845203,
+    "lng": -79.0097745,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "583",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "amenity": "dentist",
+      "healthcare": "dentist",
+      "name": "Arcadia"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14297849885,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.884852,
+    "lng": -79.0107784,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "583",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "shop": "convenience"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 14297849886,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8848871,
+    "lng": -79.0110064,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "583",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "shop": "convenience"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 14297849887,
+    "osmTipo": "node",
+    "nombre": "Sr Burbuja",
+    "categoriaSugerida": "Lavandería",
+    "lat": -2.8849347,
+    "lng": -79.0111922,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "name": "Sr Burbuja",
+      "shop": "laundry"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14297849888,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8834616,
+    "lng": -79.0074952,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "010105",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "shop": "convenience"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 14297849889,
+    "osmTipo": "node",
+    "nombre": "Punto Farma",
+    "categoriaSugerida": "Farmacia",
+    "lat": -2.8834603,
+    "lng": -79.0075328,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "010105",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "amenity": "pharmacy",
+      "healthcare": "pharmacy",
+      "name": "Punto Farma"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14297849891,
+    "osmTipo": "node",
+    "nombre": "Pollos Asado",
+    "categoriaSugerida": "Restaurante",
+    "lat": -2.8834282,
+    "lng": -79.0072849,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "010105",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "amenity": "restaurant",
+      "name": "Pollos Asado"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14297864054,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8846812,
+    "lng": -79.0100095,
+    "direccion": "Avenida Abelardo J. Andrade",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "583",
+      "addr:street": "Avenida Abelardo J. Andrade",
+      "shop": "hardware"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 14297869727,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8860407,
+    "lng": -79.0098183,
+    "direccion": "Humboldt",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:postcode": "583",
+      "addr:street": "Humboldt",
+      "shop": "convenience"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 14297898648,
+    "osmTipo": "node",
+    "nombre": null,
+    "categoriaSugerida": null,
+    "lat": -2.8839813,
+    "lng": -79.0069746,
+    "direccion": "Tarqui",
+    "telefono": "0988866817",
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:street": "Tarqui",
+      "email": "juan04.11@hotmail.com",
+      "internet_access": "wlan",
+      "phone": "0988866817",
+      "shop": "convenience"
+    },
+    "estado": "DESCARTADO",
+    "motivo": "Sin campo \"name\" en OSM: no se puede crear un negocio sin nombre"
+  },
+  {
+    "osmId": 14297898654,
+    "osmTipo": "node",
+    "nombre": "Los tacos la Chencha",
+    "categoriaSugerida": "Restaurante",
+    "lat": -2.884001,
+    "lng": -79.0073936,
+    "direccion": "Humboldt",
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "addr:city": "Cuenca",
+      "addr:street": "Humboldt",
+      "amenity": "restaurant",
+      "name": "Los tacos la Chencha"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14298210170,
+    "osmTipo": "node",
+    "nombre": "Unidad Educativa Especializada \"Stephen Hawking\"",
+    "categoriaSugerida": "Guardería/centro educativo",
+    "lat": -2.8865123,
+    "lng": -79.0134917,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "school",
+      "education": "school",
+      "name": "Unidad Educativa Especializada \"Stephen Hawking\""
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14340130208,
+    "osmTipo": "node",
+    "nombre": "Dra. Gabriela Parra Odontología Integral",
+    "categoriaSugerida": "Consultorio médico/odontológico",
+    "lat": -2.8861694,
+    "lng": -79.0148594,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "dentist",
+      "healthcare": "dentist",
+      "name": "Dra. Gabriela Parra Odontología Integral"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14340230478,
+    "osmTipo": "node",
+    "nombre": "95 Store",
+    "categoriaSugerida": "Tienda de ropa",
+    "lat": -2.8878666,
+    "lng": -79.0138102,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "name": "95 Store",
+      "shop": "clothes"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14340230480,
+    "osmTipo": "node",
+    "nombre": "LA COMIDA DE LOS TITOS",
+    "categoriaSugerida": "Restaurante",
+    "lat": -2.8874198,
+    "lng": -79.0139503,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "restaurant",
+      "name": "LA COMIDA DE LOS TITOS"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14340232518,
+    "osmTipo": "node",
+    "nombre": "Philly Cheesesteaks",
+    "categoriaSugerida": "Restaurante",
+    "lat": -2.8862095,
+    "lng": -79.0133941,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "amenity": "restaurant",
+      "name": "Philly Cheesesteaks"
+    },
+    "estado": "OK",
+    "motivo": null
+  },
+  {
+    "osmId": 14345417366,
+    "osmTipo": "node",
+    "nombre": "Mecánica del Maestro Pancho",
+    "categoriaSugerida": "Taller mecánico",
+    "lat": -2.887478,
+    "lng": -79.0131142,
+    "direccion": null,
+    "telefono": null,
+    "sitioWeb": null,
+    "tagsOriginales": {
+      "name": "Mecánica del Maestro Pancho",
+      "shop": "car_repair"
+    },
+    "estado": "OK",
+    "motivo": null
+  }
+]

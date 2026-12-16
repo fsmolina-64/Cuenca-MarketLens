@@ -23,5 +23,5 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false
   },
-  "exclude": ["node_modules", "dist", "test", "prisma"]
+  "exclude": ["node_modules", "dist", "test", "prisma", "scripts"]
 }
