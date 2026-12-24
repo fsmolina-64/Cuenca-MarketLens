@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 import { SiteFooterComponent } from '../shared/site-footer.component';
 import { SiteHeaderComponent } from '../shared/site-header.component';
 
@@ -10,4 +11,6 @@ import { SiteHeaderComponent } from '../shared/site-header.component';
   templateUrl: './terminos.component.html',
   styleUrl: './terminos.component.scss',
 })
-export class TerminosComponent {}
+export class TerminosComponent {
+  readonly limpio = inject(AuthService).estaAutenticado();
+}

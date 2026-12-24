@@ -25,11 +25,11 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
 
       <aside class="sidebar" [class.sidebar-open]="menuOpen()">
         <a class="brand" routerLink="/admin/dashboard" (click)="menuOpen.set(false)">
-          <img [src]="images.logoPrincipal" alt="">
+          <img [src]="images.navbarImagen" alt="">
           <span class="brand-copy"><strong>MARKETLENS</strong><small>ADMINISTRACIÓN</small></span>
         </a>
         <button type="button" class="collapse-button" (click)="toggleSidebarCollapse()" [attr.aria-expanded]="!sidebarCollapsed()" [attr.aria-label]="sidebarCollapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'" [title]="sidebarCollapsed() ? 'Expandir menú' : 'Contraer menú'">
-          <span aria-hidden="true">{{ sidebarCollapsed() ? '»' : '«' }}</span><span class="nav-label">{{ sidebarCollapsed() ? 'Expandir' : 'Contraer' }}</span>
+          <span aria-hidden="true">{{ sidebarCollapsed() ? '»' : '«' }}</span><span class="nav-label">{{ sidebarCollapsed() ? 'Expandir' : '' }}</span>
         </button>
         <nav aria-label="Administración">
           <span class="nav-caption">GESTIÓN</span>
@@ -188,7 +188,8 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
     .language-item:hover { background: none; }
     .language-value { margin-left: auto; color: #5b5f66; font-size: 11px; }
     .sidebar, .main-column { transition: width .22s ease, margin-left .22s ease, padding .22s ease; }
-    .collapse-button { min-height: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 9px 0; padding: 0 12px; border: 1px solid rgba(250,249,246,.18); border-radius: 4px; background: transparent; color: #c2ccd6; font-size: 12px; cursor: pointer; }
+    .collapse-button { min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 9px 0; padding: 0 12px; border: 1px solid rgba(250,249,246,.18); border-radius: 6px; background: transparent; color: #c2ccd6; font-size: 13px; cursor: pointer; }
+    .collapse-button > span:first-child { font-size: 18px; line-height: 1; }
     .collapse-button:hover { background: rgba(250,249,246,.11); color: #fff; }
     .admin-layout.sidebar-collapsed .sidebar { width: 72px; padding-inline: 10px; }
     .admin-layout.sidebar-collapsed .main-column { margin-left: 72px; }
@@ -212,6 +213,11 @@ import { ConsultaPunto } from '../explorar/consulta-punto.service';
     .content { width: min(100%, 1500px); margin: 0 auto; padding: 28px 30px 42px; }
     .profile-error { padding: 9px 30px; border-bottom: 1px solid #ead3d0; background: #fbefed; color: #8d3932; font-size: 12px; }
     .mobile-menu-toggle, .sidebar-scrim { display: none; }
+    @media (min-width: 768px) {
+      .admin-layout.sidebar-collapsed .sidebar-footer { flex-direction: column; gap: 10px; padding: 15px 0 0; }
+      .admin-layout.sidebar-collapsed .account-link { flex: 0 0 auto; justify-content: center; width: 100%; }
+      .admin-layout.sidebar-collapsed .settings-wrap { justify-content: center; }
+    }
     @media (max-width: 1023px) {
       .sidebar { width: 230px; }
       .main-column { margin-left: 230px; }

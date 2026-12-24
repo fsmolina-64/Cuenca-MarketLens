@@ -37,7 +37,7 @@ export class AuthService {
     private storage: SupabaseStorageService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<{ id: string; email: string; username: string; rol: Rol }> {
+  async register(dto: RegisterDto) {
     const existingEmail = await this.prisma.usuario.findUnique({
       where: { email: dto.email },
     });
@@ -64,12 +64,7 @@ export class AuthService {
       },
     });
 
-    return {
-      id: usuario.id,
-      email: usuario.email,
-      username: usuario.username,
-      rol: usuario.rol,
-    };
+    return this.generarRespuestaAuth(usuario);
   }
 
   async validateUser(email: string, password: string): Promise<Usuario> {

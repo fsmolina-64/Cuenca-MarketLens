@@ -20,6 +20,33 @@ button, input { font-family: inherit; }
 .success-banner { margin:0 0 16px; padding:11px 12px; border:1px solid #cee5d3; border-radius:7px; background:#f0f8f1; color:#356044; font-size:12px; line-height:1.5; }
 ::selection { color: #faf9f6; background: #14253b; }
 
+/* Authentication routes keep their forms interactive while the incoming view settles in. */
+[data-route-transition] { overflow-x: clip; }
+[data-route-transition="horizontal-forward"] .story-image,
+[data-route-transition="horizontal-forward"] .hero-image,
+[data-route-transition="horizontal-back"] .story-image,
+[data-route-transition="horizontal-back"] .hero-image,
+[data-route-transition="admin-enter"] .story-image,
+[data-route-transition="admin-enter"] .hero-image,
+[data-route-transition="admin-exit"] .story-image,
+[data-route-transition="admin-exit"] .hero-image { animation: auth-map-in 460ms cubic-bezier(.22,1,.36,1) both; }
+[data-route-transition="horizontal-forward"] .story-copy,
+[data-route-transition="horizontal-forward"] .form-panel > *,
+[data-route-transition="horizontal-back"] .story-copy,
+[data-route-transition="horizontal-back"] .form-panel > * { animation: auth-slide-in-back 300ms cubic-bezier(.22,1,.36,1) both; }
+[data-route-transition="horizontal-forward"] .story-copy,
+[data-route-transition="horizontal-forward"] .form-panel > * { animation: auth-slide-in 300ms cubic-bezier(.22,1,.36,1) both; }
+[data-route-transition="admin-enter"] .hero-copy,
+[data-route-transition="admin-enter"] .admin-card,
+[data-route-transition="admin-exit"] .story-copy,
+[data-route-transition="admin-exit"] .form-panel > * { animation: auth-focus-in 330ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes auth-map-in { from { opacity: .72; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
+@keyframes auth-slide-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes auth-slide-in-back { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes auth-focus-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
+  [data-route-transition] .story-image,[data-route-transition] .hero-image,[data-route-transition] .story-copy,[data-route-transition] .hero-copy,[data-route-transition] .admin-card,[data-route-transition] .form-panel > * { animation: auth-reduced-in 120ms ease-out both !important; }
+  @keyframes auth-reduced-in { from { opacity: .85; } to { opacity: 1; } }
 }

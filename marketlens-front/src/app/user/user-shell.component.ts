@@ -18,7 +18,8 @@ import { ReportarFalloModalComponent } from '../shared/reportar-fallo-modal.comp
       <div class="user-layout">
         <aside class="desktop-rail" aria-label="Navegación principal">
           <a class="brand" routerLink="/explorar" aria-label="Cuenca MarketLens, explorar">
-            <img [src]="images.logoPrincipal" alt="Cuenca MarketLens">
+            <img [src]="images.navbarImagen" alt="Cuenca MarketLens">
+            <span class="brand-copy"><strong>MARKETLENS</strong><small>USUARIO</small></span>
           </a>
 
           <button
@@ -383,26 +384,31 @@ import { ReportarFalloModalComponent } from '../shared/reportar-fallo-modal.comp
 
       .shell-frame.rail-expanded .desktop-rail { width: 248px; padding: 22px 15px 16px; }
 
-      .brand { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; color: inherit; text-decoration: none; }
-      .brand img { width: 44px; height: 44px; object-fit: contain; }
+      .brand { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 44px; padding: 0 4px; color: inherit; text-decoration: none; }
+      .brand img { width: 44px; height: 44px; flex: 0 0 44px; object-fit: contain; }
       .shell-frame.rail-expanded .brand { justify-content: flex-start; padding-inline: 9px; }
-      .shell-frame.rail-expanded .brand img { width: auto; height: 40px; max-width: 180px; }
+      .shell-frame.rail-expanded .brand img { width: 40px; height: 40px; flex-basis: 40px; }
+      .brand-copy { display: none; min-width: 0; flex-direction: column; gap: 4px; }
+      .shell-frame.rail-expanded .brand-copy { display: flex; }
+      .brand-copy strong { font: 700 12px 'IBM Plex Sans', sans-serif; letter-spacing: .08em; }
+      .brand-copy small { color: #9eacbb; font-size: 8px; letter-spacing: .14em; }
 
       .rail-toggle {
-        min-height: 32px;
+        min-height: 42px;
         display: flex;
         align-items: center;
         justify-content: center;
         margin: 10px 9px 0;
         padding: 0;
         border: 1px solid rgba(250, 249, 246, .18);
-        border-radius: 4px;
+        border-radius: 6px;
         background: transparent;
         color: #c2ccd6;
-        font-size: 16px;
+        font-size: 18px;
         line-height: 1;
         cursor: pointer;
       }
+      .shell-frame:not(.rail-expanded) .rail-toggle { margin-inline: 0; }
       .rail-toggle:hover { background: rgba(250, 249, 246, .11); color: #fff; }
 
       .rail-nav { display: grid; gap: 5px; margin-top: 28px; }
@@ -439,6 +445,9 @@ import { ReportarFalloModalComponent } from '../shared/reportar-fallo-modal.comp
       }
       .shell-frame.rail-expanded .sidebar-footer { justify-content: flex-start; padding: 15px 5px 0; }
       .account-link { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; color: inherit; text-decoration: none; }
+      .shell-frame:not(.rail-expanded) .sidebar-footer { flex-direction: column; gap: 10px; padding: 14px 0 0; }
+      .shell-frame:not(.rail-expanded) .account-link { flex: 0 0 auto; justify-content: center; width: 100%; }
+      .shell-frame:not(.rail-expanded) .settings-wrap { justify-content: center; }
       .account-link:hover .account-avatar { box-shadow: 0 0 0 2px rgba(250,249,246,.35); }
       .account-avatar { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #e7e1d3; color: #14253b; font: 600 11px 'IBM Plex Sans', sans-serif; transition: box-shadow .15s ease; }
       .account-avatar img { width: 100%; height: 100%; object-fit: cover; }

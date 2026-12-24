@@ -49,7 +49,7 @@ export class Landing implements AfterViewInit, OnDestroy {
           this.observer?.unobserve(entry.target);
         }
       }
-    }, { threshold: 0.12 });
+    }, { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach((section) => this.observer?.observe(section));
   }
 

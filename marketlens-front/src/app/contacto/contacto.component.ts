@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, OnDestroy, signal, input } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, inject, signal } from '@angular/core';
+import { AuthService } from '../auth/auth.service';
 import { SiteFooterComponent } from '../shared/site-footer.component';
 import { SiteHeaderComponent } from '../shared/site-header.component';
 
@@ -13,6 +14,7 @@ type SocialQrId = 'tiktok' | 'instagram' | 'facebook';
   styleUrl: './contacto.component.scss',
 })
 export class ContactoComponent implements AfterViewInit, OnDestroy {
+  readonly limpio = inject(AuthService).estaAutenticado();
   readonly members = [
     {
       id: 'felipe',

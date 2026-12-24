@@ -14,6 +14,7 @@
  */
 export const IMAGES = {
   logoPrincipal: 'assets/images/Logo%20principal%401x.png',
+  navbarImagen: 'assets/images/navbarimagen.webp',
   portadaFacebook: 'assets/images/Portada%20Facebook%401x.png',
   fotoPerfil: 'assets/images/Foto%20de%20perfil%401x.png',
 } as const;

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, of, switchMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface LoginCredentials {
@@ -43,6 +43,10 @@ export interface CambiarContrasena {
 export class AuthService {
   private readonly http = inject(HttpClient);
 
+  estaAutenticado(): boolean {
+    return !!localStorage.getItem('marketlens_token');
+  }
+
   login(credentials: LoginCredentials) {
     return this.loginAt('/auth/login', credentials);
   }
@@ -53,15 +57,21 @@ export class AuthService {
 
   private loginAt(path: string, credentials: LoginCredentials) {
     return this.http.post<AuthResponse>(`${environment.apiUrl}${path}`, credentials).pipe(
-      tap(({ accessToken, usuario }) => {
-        localStorage.setItem('marketlens_token', accessToken);
-        localStorage.setItem('marketlens_usuario', JSON.stringify({ id: usuario.id, rol: usuario.rol }));
-      }),
+      tap((respuesta) => this.guardarSesion(respuesta)),
     );
   }
 
-  registro(datos: RegistroDatos): Observable<RegistroRespuesta> {
-    return this.http.post<RegistroRespuesta>(`${environment.apiUrl}/auth/registro`, datos);
+  private guardarSesion({ accessToken, usuario }: AuthResponse): void {
+    localStorage.setItem('marketlens_token', accessToken);
+    localStorage.setItem('marketlens_usuario', JSON.stringify({ id: usuario.id, rol: usuario.rol }));
+  }
+
+  registro(datos: RegistroDatos): Observable<AuthResponse> {
+    return this.http.post<AuthResponse | RegistroRespuesta>(`${environment.apiUrl}/auth/registro`, datos).pipe(
+      switchMap((respuesta) => 'accessToken' in respuesta
+        ? of(respuesta).pipe(tap((sesion) => this.guardarSesion(sesion)))
+        : this.login({ email: datos.email, password: datos.password })),
+    );
   }
 
   solicitarRecuperacion(email: string): Observable<{ mensaje: string; token?: string }> {

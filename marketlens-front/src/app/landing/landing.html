@@ -17,11 +17,11 @@
         <div><strong>PostGIS</strong><span>Análisis<br>geoespacial</span></div>
       </div>
     </div>
-    <div class="image-frame reveal">
+    <div class="image-frame hero-frame reveal">
       @if (heroImageAvailable()) {
-        <img class="landing-image" src="/assets/landing/captura-mapa.jpg" alt="Captura del geoportal MarketLens" (error)="heroImageAvailable.set(false)">
+        <img class="landing-image" src="/assets/images/sistema1.png" alt="Vista del geoportal Cuenca MarketLens" (error)="heroImageAvailable.set(false)">
       } @else {
-        <div class="image-placeholder" role="img" aria-label="Espacio para captura del geoportal"><span class="placeholder-icon" aria-hidden="true">⌖</span><strong>Captura del geoportal</strong><span>Imagen pendiente · se recomienda formato 16:9</span><code>/assets/landing/captura-mapa.jpg</code></div>
+        <div class="image-placeholder" role="img" aria-label="Espacio para captura del geoportal"><span class="placeholder-icon" aria-hidden="true">⌖</span><strong>Captura del geoportal</strong><span>No se pudo cargar la imagen</span><code>/assets/images/sistema1.png</code></div>
       }
     </div>
   </section>
@@ -36,9 +36,9 @@
       </div>
       <div class="image-frame census-frame reveal">
         @if (censusImageAvailable()) {
-          <img class="landing-image" src="/assets/landing/mapa-sectores-censales.jpg" alt="Diagrama de sectores censales y buffer de análisis" (error)="censusImageAvailable.set(false)">
+          <img class="landing-image" src="/assets/images/sistema2.png" alt="Diagrama de sectores censales y buffer de análisis" (error)="censusImageAvailable.set(false)">
         } @else {
-          <div class="image-placeholder" role="img" aria-label="Espacio para diagrama de sectores censales y buffer"><span class="placeholder-icon" aria-hidden="true">◉</span><strong>Sectores censales + buffer</strong><span>Ilustración pendiente · se recomienda formato 4:3</span><code>/assets/landing/mapa-sectores-censales.jpg</code></div>
+          <div class="image-placeholder" role="img" aria-label="Espacio para diagrama de sectores censales y buffer"><span class="placeholder-icon" aria-hidden="true">◉</span><strong>Sectores censales + buffer</strong><span>No se pudo cargar la imagen</span><code>/assets/images/sistema2.png</code></div>
         }
       </div>
     </div>
