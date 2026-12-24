@@ -84,7 +84,7 @@ export class RegistroComponent implements OnInit {
     this.auth.registro({ username, email, password }).subscribe({
       next: () => {
         this.submitting = false;
-        void this.router.navigate(['/login'], { queryParams: { registro: 'exitoso' } });
+        void this.router.navigateByUrl('/explorar');
       },
       error: (error: HttpErrorResponse) => {
         this.submitting = false;
