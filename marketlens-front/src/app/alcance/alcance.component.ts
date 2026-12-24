@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, OnDestroy, input } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, inject } from '@angular/core';
+import { AuthService } from '../auth/auth.service';
 import { SiteFooterComponent } from '../shared/site-footer.component';
 import { SiteHeaderComponent } from '../shared/site-header.component';
 
@@ -10,6 +11,7 @@ import { SiteHeaderComponent } from '../shared/site-header.component';
   styleUrl: './alcance.component.scss',
 })
 export class AlcanceComponent implements AfterViewInit, OnDestroy {
+  readonly limpio = inject(AuthService).estaAutenticado();
   readonly phases = [
     {
       number: '01',

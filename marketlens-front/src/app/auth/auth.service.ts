@@ -43,6 +43,10 @@ export interface CambiarContrasena {
 export class AuthService {
   private readonly http = inject(HttpClient);
 
+  estaAutenticado(): boolean {
+    return !!localStorage.getItem('marketlens_token');
+  }
+
   login(credentials: LoginCredentials) {
     return this.loginAt('/auth/login', credentials);
   }

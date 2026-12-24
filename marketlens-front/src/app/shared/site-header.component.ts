@@ -196,7 +196,9 @@ export class SiteHeaderComponent implements OnDestroy {
   }
 
   rememberReturn(): void {
-    sessionStorage.setItem('marketlens_return_url', this.router.url);
+    if (localStorage.getItem('marketlens_token')) {
+      sessionStorage.setItem('marketlens_return_url', this.router.url);
+    }
     this.closeMenu();
   }
 
