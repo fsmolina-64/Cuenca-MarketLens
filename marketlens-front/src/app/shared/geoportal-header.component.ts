@@ -14,7 +14,7 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
   template: `
     <header class="geoportal-header">
       <a class="brand" routerLink="/explorar" aria-label="Cuenca MarketLens, explorar">
-        <img [src]="images.logoPrincipal" alt="Cuenca MarketLens">
+        <img [src]="images.navbarImagen" alt="Cuenca MarketLens">
       </a>
       <div class="platform-name">
         <strong>CUENCA MARKETLENS</strong>
@@ -120,7 +120,7 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
     }
     .dropdown-item.admin-return-item { color: #2563eb; font-weight: 600; }
     .dropdown-item.admin-return-item:hover { background: #eef4ff; }
-    .brand { display: flex; width: 52px; height: 48px; align-items: center; flex: 0 0 auto; }
+    .brand { display: flex; width: 52px; height: 48px; align-items: center; justify-content: center; flex: 0 0 auto; padding: 4px; border-radius: 8px; background: #14253b; }
     .brand img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .platform-name { display: flex; flex-direction: column; gap: 3px; }
     .platform-name strong { color: #14253b; font: 700 12px 'IBM Plex Sans', sans-serif; letter-spacing: .045em; }
@@ -165,7 +165,7 @@ import { ReportarFalloModalComponent } from './reportar-fallo-modal.component';
     /* "Volver como Administrador" ya no va en el header (ni web ni móvil): va en el engranaje y, en web, en el sidebar */
     @media (max-width: 420px) {
       .geoportal-header { gap: 7px; padding-inline: 8px; }
-      .brand { width: 38px; }
+      .brand { width: 40px; height: 40px; padding: 3px; }
       .platform-name { min-width: 0; }
       .platform-name strong { font-size: 9px; white-space: nowrap; }
       .platform-name span { display: none; }
