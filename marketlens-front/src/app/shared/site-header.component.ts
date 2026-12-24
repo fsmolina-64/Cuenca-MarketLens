@@ -38,9 +38,6 @@ const SCROLL_SHADOW_THRESHOLD = 12;
           @if (!isRegisterPage()) {
             <a class="button button-dark header-cta" routerLink="/registro" (click)="closeMenu()">Regístrate <span aria-hidden="true">↗</span></a>
           }
-          @if (!isAdminPage()) {
-            <a class="admin-link" routerLink="/admin/login" (click)="closeMenu()">Acceso administrativo</a>
-          }
         </nav>
       }
     </header>
@@ -91,7 +88,6 @@ const SCROLL_SHADOW_THRESHOLD = 12;
     .site-header.is-admin-page .header-nav>a:not(.button)::after{background:#c5d0de}
     .site-header.is-admin-page .login-link{border-color:#a9bacd;color:#f3f5f8!important;background:rgba(255,255,255,.04)}
     .site-header.is-admin-page .login-link:hover{color:var(--navy)!important;background:var(--sand)}
-    .site-header.is-admin-page .admin-link{color:#c5d0de}
 
     .brand{display:flex;width:190px;height:60px;align-items:center;overflow:hidden}
     .brand-button{padding:0;border:0;background:none;cursor:pointer}
@@ -108,8 +104,7 @@ const SCROLL_SHADOW_THRESHOLD = 12;
     }
     .header-nav>a:hover{color:var(--navy)}
     .header-nav>a:not(.button):hover::after{transform:scaleX(1)}
-    .header-nav .login-link::after,
-    .header-nav .admin-link::after{display:none} /* ya tienen su propio tratamiento visual, evita doble subrayado */
+    .header-nav .login-link::after{display:none} /* tiene su propio tratamiento visual, evita doble subrayado */
 
     .button{min-height:46px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:12px;border:1px solid transparent;border-radius:6px;text-decoration:none;font-size:12px;font-weight:650;transition:transform .28s cubic-bezier(.2,.65,.3,1),box-shadow .28s ease,background-color .28s ease,color .28s ease}
     .button:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(var(--navy-rgb),.15)}
@@ -124,8 +119,6 @@ const SCROLL_SHADOW_THRESHOLD = 12;
     .header-nav .login-link::before{content:'';position:absolute;inset:-60% auto -60% -45%;width:24%;background:linear-gradient(90deg,transparent,rgba(20,37,59,.1),transparent);transform:translateX(-160%) rotate(18deg);transition:transform .7s cubic-bezier(.2,.65,.3,1);pointer-events:none}
     .header-nav .login-link:hover{color:var(--navy)!important;background:var(--sand);transform:translateY(-1px);box-shadow:0 5px 14px rgba(var(--navy-rgb),.15)}
     .header-nav .login-link:hover::before{transform:translateX(520%) rotate(18deg)}
-    .header-nav>a.admin-link{padding-left:14px;border-left:1px solid rgba(var(--navy-rgb),.16);color:var(--slate);font-size:10px;text-decoration:none;white-space:nowrap;transition:color .18s ease}
-    .header-nav .admin-link:hover{color:var(--navy);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
 
     .menu-toggle{display:none}
     .menu-toggle span{transition:transform .3s ease,opacity .2s ease}
@@ -158,7 +151,6 @@ const SCROLL_SHADOW_THRESHOLD = 12;
       .header-nav>a:not(.button){padding:14px 2px;border-bottom:1px solid #14253b12}
       .header-nav .login-link{width:100%;margin-top:14px;justify-content:center}
       .header-nav .header-cta{width:100%;margin-top:10px}
-      .header-nav .admin-link{align-self:flex-start;margin-top:14px;padding:14px 2px 2px;border-top:1px solid #14253b18;border-left:0;font-size:11px}
     }
 
     @media(prefers-reduced-motion:reduce){

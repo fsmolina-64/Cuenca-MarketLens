@@ -16,13 +16,14 @@ import { IMAGES } from '../../assets/images/images.constants';
       </nav>
       <div class="footer-meta">
         <p>© {{ currentYear }} Cuenca MarketLens</p>
+        <a routerLink="/admin/login">Acceso administrativo</a>
       </div>
     </footer>
   `,
   styles: [`
     :host{display:block;--navy:#14253b;--slate:#5b5f66}
-    *{box-sizing:border-box}.site-footer{min-height:96px;padding:18px max(24px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:24px;background:#f2f0eb;border-top:1px solid #14253b12}.brand{display:block;flex:0 0 180px;width:180px;height:48px;overflow:hidden}.brand img{width:100%;height:100%;object-fit:contain}.footer-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:18px}.footer-links a{color:var(--slate);font-size:10px;text-decoration:none}.footer-links a:hover{color:var(--navy);text-decoration:underline;text-underline-offset:3px}.footer-meta p{margin:0;color:var(--slate);font-size:10px;line-height:1.5;text-align:right;white-space:nowrap}
-    @media(max-width:760px){.site-footer{min-height:unset;padding:16px 20px;align-items:flex-start;flex-direction:column;gap:10px}.brand{flex:0 0 auto;width:160px;height:42px}.footer-links{justify-content:flex-start;gap:8px 16px}.footer-meta p{font-size:9px;text-align:left}}
+    *{box-sizing:border-box}.site-footer{min-height:96px;padding:18px max(24px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:24px;background:#f2f0eb;border-top:1px solid #14253b12}.brand{display:block;flex:0 0 180px;width:180px;height:48px;overflow:hidden}.brand img{width:100%;height:100%;object-fit:contain}.footer-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:18px}.footer-links a{color:var(--slate);font-size:10px;text-decoration:none}.footer-links a:hover{color:var(--navy);text-decoration:underline;text-underline-offset:3px}.footer-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.footer-meta p{margin:0;color:var(--slate);font-size:10px;line-height:1.5;text-align:right;white-space:nowrap}.footer-meta a{color:var(--slate);font-size:10px;text-decoration:none}.footer-meta a:hover{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+    @media(max-width:760px){.site-footer{min-height:unset;padding:16px 20px;align-items:flex-start;flex-direction:column;gap:10px}.brand{flex:0 0 auto;width:160px;height:42px}.footer-links{justify-content:flex-start;gap:8px 16px}.footer-meta{align-items:flex-start}.footer-meta p{font-size:9px;text-align:left}}
   `],
 })
 export class SiteFooterComponent {
