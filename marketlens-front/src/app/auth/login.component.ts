@@ -4,18 +4,19 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from './auth.service';
-import { IMAGES } from '../../assets/images/images.constants';
 import { SiteHeaderComponent } from '../shared/site-header.component';
+import { SiteFooterComponent } from '../shared/site-footer.component';
+import { AuthRouteTransitionService } from './auth-route-transition.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, SiteHeaderComponent],
+  imports: [ReactiveFormsModule, RouterLink, SiteHeaderComponent, SiteFooterComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
-  readonly images = IMAGES;
+  readonly transition = inject(AuthRouteTransitionService);
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
